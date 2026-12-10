@@ -6,7 +6,7 @@
   "functions": {
     "api/live.ts": {
       "regions": [
-        "lhr1"
+        "icn1"
       ]
     }
   },

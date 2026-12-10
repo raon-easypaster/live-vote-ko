@@ -203,18 +203,18 @@ function QuizHead({ beat, revealed, correct, total, answer }: { beat: boolean; r
   return (
     <div className={`lv-quiz-head${beat ? ' is-beat' : ''}${revealed ? ' is-revealed' : ''}`}>
       {beat ? (
-        <span className="lv-quiz-beat">And the answer is…</span>
+        <span className="lv-quiz-beat">정답은…</span>
       ) : (
         <>
           <span className="lv-hero-figure">
             <CountUp value={revealed ? correct : 0} ms={900} />
           </span>
           <span className="lv-hero-unit">
-            of {total} got it right
+            명이 맞혔어요 (전체 {total}명 중)
             {answer && (
               <>
                 <br />
-                the answer: <b>{answer}</b>
+                정답: <b>{answer}</b>
               </>
             )}
           </span>
@@ -252,12 +252,12 @@ export function ChoiceChart({
   const top = Math.max(0, ...shares, ...(prevShares ?? []))
   const lead = Math.max(0, ...counts)
   const cls = (i: number) => (correct >= 0 ? (i === correct ? 'is-correct' : 'is-wrong') : lead > 0 && counts[i] === lead ? 'is-lead' : '')
-  const unit = multi ? 'of people' : 'of votes'
-  const summary = `${total} ${total === 1 ? 'answer' : 'answers'}. ` + options.map((o, i) => `${o}: ${counts[i]} (${pct(shares[i])})`).join('; ')
+  const unit = multi ? '참여자 기준' : '전체 표 기준'
+  const summary = `응답 ${total}개. ` + options.map((o, i) => `${o}: ${counts[i]} (${pct(shares[i])})`).join('; ')
   const table = (
     <SrTable
       caption={summary}
-      head={previous ? ['Option', 'Votes', 'Share', 'Before'] : ['Option', 'Votes', 'Share']}
+      head={previous ? ['보기', '표', '비율', '전'] : ['보기', '표', '비율']}
       rows={options.map((o, i) => [o, counts[i], pct(shares[i]), ...(prevShares ? [pct(prevShares[i])] : [])])}
     />
   )
@@ -274,10 +274,10 @@ export function ChoiceChart({
       {previous && (
         <div className="lv-legend">
           <span>
-            <i className="lv-key is-bar" /> Now
+            <i className="lv-key is-bar" /> 지금
           </span>
           <span>
-            <i className="lv-key is-tick" /> Before
+            <i className="lv-key is-tick" /> 전
           </span>
         </div>
       )}
@@ -294,12 +294,12 @@ export function ChoiceChart({
             count: (k: number) => `${Math.round(counts[i] * k)} · ${pct(shares[i] * k)}`,
             cls: cls(i),
             prev: prevShares ? (top ? prevShares[i] / top : 0) : undefined,
-            delta: prevShares && previous?.total ? (d === 0 ? '±0 pts' : `${d > 0 ? '+' : '−'}${Math.abs(d)} pts`) : undefined,
-            title: `${o}: ${counts[i]} (${pct(shares[i])} ${unit})${prevShares ? `, before ${pct(prevShares[i])}` : ''}`,
+            delta: prevShares && previous?.total ? (d === 0 ? '±0%p' : `${d > 0 ? '+' : '−'}${Math.abs(d)}%p`) : undefined,
+            title: `${o}: ${counts[i]} (${pct(shares[i])} ${unit})${prevShares ? `, 전 ${pct(prevShares[i])}` : ''}`,
           }
         })}
       />
-      {multi && <div className="lv-footnote">People could pick more than one; shares are of people.</div>}
+      {multi && <div className="lv-footnote">여러 개를 고를 수 있어서, 비율은 참여자 수 기준이에요.</div>}
     </Figure>
   )
 }
@@ -398,7 +398,7 @@ function Donut({
             {Math.round(total * sweep)}
           </text>
           <text x={r} y={r + size.font * 1.15} textAnchor="middle" className="lv-donut-unit">
-            {total === 1 ? 'vote' : 'votes'}
+            표
           </text>
         </svg>
         <ul className="lv-donut-legend">
@@ -500,11 +500,11 @@ export function RatingChart({
       sparkAt(flag.current!, { edge: 'top', dir: -Math.PI / 2, spread: 2.4, count: 10 })
     }
   })
-  const summary = `Average ${average ?? 'none yet'} out of ${max}, ${total} ${total === 1 ? 'answer' : 'answers'}${before != null ? `, before ${before}` : ''}.`
+  const summary = `평균 ${average ?? '아직 없음'} (${max}점 만점), 응답 ${total}개${before != null ? `, 전 ${before}` : ''}.`
   // Travel on the race's level from the first column's centre; rest snapped to the pixel grid.
   const avgX = average == null ? null : race.done || race.level >= 1 ? snap(xOf(average)) : xOf(0.5 + (average - 0.5) * race.level)
   return (
-    <Figure label={summary} className="lv-rating" table={<SrTable caption={summary} head={['Rating', 'Answers']} rows={counts.map((c, i) => [i + 1, c])} />}>
+    <Figure label={summary} className="lv-rating" table={<SrTable caption={summary} head={['점수', '응답']} rows={counts.map((c, i) => [i + 1, c])} />}>
       <div className="lv-rating-hero">
         {/* The hero counts with the race, in step with the marker. Its box is the widest figure the scale can show,
             whatever it reads now, so the plot beside it never moves (B1, round 3). */}
@@ -513,11 +513,11 @@ export function RatingChart({
           <span>{average == null ? '–' : fmt(Math.round(average * Math.min(1, race.level) * 10) / 10)}</span>
         </span>
         <span className="lv-hero-unit">
-          average of {max}
+          평균 ({max}점 만점)
           {before != null && (
             <>
               <br />
-              before {fmt(before)}
+              전 {fmt(before)}
             </>
           )}
         </span>
@@ -526,7 +526,7 @@ export function RatingChart({
         <div ref={wrap} className={`lv-cols-wrap${before != null ? ' has-prev' : ''}`}>
           <div className="lv-cols">
             {counts.map((n, i) => (
-              <div key={i} className={`lv-col${lead[i] && race.landed[i] ? ' is-lead' : ''}${race.landed[i] || (n === 0 && race.done) ? ' is-landed' : ''}`} title={`${i + 1}: ${n} ${n === 1 ? 'answer' : 'answers'}`}>
+              <div key={i} className={`lv-col${lead[i] && race.landed[i] ? ' is-lead' : ''}${race.landed[i] || (n === 0 && race.done) ? ' is-landed' : ''}`} title={`${i + 1}점: 응답 ${n}개`}>
                 <div
                   ref={(el) => {
                     fills.current[i] = el
@@ -540,19 +540,19 @@ export function RatingChart({
             ))}
           </div>
           {before != null && size.width > 0 && (
-            <div className={`lv-avg is-prev is-${sides[1]}`} style={{ transform: `translateX(${snap(xOf(before))}px)` }} title={`Before: ${before}`}>
+            <div className={`lv-avg is-prev is-${sides[1]}`} style={{ transform: `translateX(${snap(xOf(before))}px)` }} title={`전: ${before}`}>
               <span ref={prevFlag} className="lv-avg-flag">
-                Before {fmt(before)}
+                전 {fmt(before)}
               </span>
               <i className="lv-avg-pole" />
               <i className="lv-avg-foot" />
             </div>
           )}
           {avgX != null && (
-            <div className={`lv-avg is-${sides[0]}${race.done ? ' is-landed' : ''}`} style={{ transform: `translateX(${avgX}px)` }} title={`Average: ${average}`}>
+            <div className={`lv-avg is-${sides[0]}${race.done ? ' is-landed' : ''}`} style={{ transform: `translateX(${avgX}px)` }} title={`평균: ${average}`}>
               <div ref={body} className="lv-avg-body">
                 <span ref={flag} className="lv-avg-flag">
-                  Average {fmt(average!)}
+                  평균 {fmt(average!)}
                 </span>
                 <i className="lv-avg-pole" />
                 <i className="lv-avg-foot" />
@@ -589,7 +589,7 @@ function spread(c: number[], t: number): Spread {
   const ends = s.reduce<number[]>((acc, p, i) => [...acc, (i ? acc[i - 1] : 0) + p], [])
   return { s, ends: ends.map((e) => (t ? Math.min(1, e) : 0)), dis: s[0] + s[1], agr: s[3] + s[4], neu: s[2], lean: s.reduce((a, p, i) => a + p * (i - 2), 0) }
 }
-const leanText = (v: number) => (Math.abs(v) < 0.2 ? 'Evenly split' : v > 0 ? 'Leans agree' : 'Leans disagree')
+const leanText = (v: number) => (Math.abs(v) < 0.2 ? '반반으로 나뉨' : v > 0 ? '찬성 쪽' : '반대 쪽')
 const signed = (v: number) => (Math.abs(v) < 0.05 ? '±0.0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`)
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 
@@ -657,8 +657,8 @@ export function AgreeChart({ counts, previous }: { counts: number[]; previous?: 
   const lx = (v: number) => `${((v + 2) / 4) * 100}%`
   const side = now.lean > 0 ? 'is-left' : 'is-right'
   const summary =
-    `${total} ${total === 1 ? 'answer' : 'answers'}: ${pct(now.agr)} agree, ${pct(now.neu)} neutral, ${pct(now.dis)} disagree; ${leanText(now.lean).toLowerCase()}, ${signed(now.lean)} on −2 to +2` +
-    (before ? `; before: ${pct(before.agr)} agree, ${pct(before.dis)} disagree, ${signed(before.lean)}` : '') +
+    `응답 ${total}개: 찬성 ${pct(now.agr)}, 보통 ${pct(now.neu)}, 반대 ${pct(now.dis)}; ${leanText(now.lean)}, −2에서 +2 사이 ${signed(now.lean)}` +
+    (before ? `; 전: 찬성 ${pct(before.agr)}, 반대 ${pct(before.dis)}, ${signed(before.lean)}` : '') +
     '.'
   return (
     <Figure
@@ -667,7 +667,7 @@ export function AgreeChart({ counts, previous }: { counts: number[]; previous?: 
       table={
         <SrTable
           caption={summary}
-          head={before ? ['Answer', 'Now', 'Before'] : ['Answer', 'Share']}
+          head={before ? ['응답', '지금', '전'] : ['응답', '비율']}
           rows={AGREE_LABELS.map((l, i) => [l, pct(now.s[i]), ...(before ? [pct(before.s[i])] : [])])}
         />
       }
@@ -675,15 +675,15 @@ export function AgreeChart({ counts, previous }: { counts: number[]; previous?: 
       <div className="lv-div-hero">
         <span className="is-dis">
           <b>{pct(now.dis * k(0, now.ends[1]))}</b>
-          <em>disagree</em>
+          <em>반대</em>
         </span>
         <span className="is-agr">
           <b>{pct(now.agr * k(now.ends[2], now.ends[4]))}</b>
-          <em>agree</em>
+          <em>찬성</em>
         </span>
       </div>
       <div className="lv-div-row">
-        {before && <span className="lv-div-label">Now</span>}
+        {before && <span className="lv-div-label">지금</span>}
         <div ref={plot} className="lv-stack-plot">
           <StackBar
             v={now}
@@ -713,18 +713,18 @@ export function AgreeChart({ counts, previous }: { counts: number[]; previous?: 
       </div>
       {before && (
         <div className="lv-div-row is-before">
-          <span className="lv-div-label">Before</span>
+          <span className="lv-div-label">전</span>
           <div className="lv-stack-plot">
             <StackBar v={before} sweep={1} thin />
             <span className="lv-div-was">
-              <span>was {pct(before.dis)}</span>
-              <span>was {pct(before.agr)}</span>
+              <span>전 {pct(before.dis)}</span>
+              <span>전 {pct(before.agr)}</span>
             </span>
           </div>
         </div>
       )}
       <div className="lv-div-row is-lean">
-        <span className="lv-div-label">Lean</span>
+        <span className="lv-div-label">기울기</span>
         <div className="lv-lean">
           <i className="lv-lean-axis" />
           {[-2, -1, 0, 1, 2].map((t) => (
@@ -732,7 +732,7 @@ export function AgreeChart({ counts, previous }: { counts: number[]; previous?: 
               {t > 0 ? `+${t}` : t < 0 ? `−${-t}` : '0'}
             </span>
           ))}
-          {before && <i className="lv-lean-was" style={{ left: lx(before.lean) }} title={`Before: ${signed(before.lean)}`} />}
+          {before && <i className="lv-lean-was" style={{ left: lx(before.lean) }} title={`전: ${signed(before.lean)}`} />}
           {before && has && (
             <i
               className={`lv-lean-move${drop === 0 && race.done ? ' is-on' : ''}`}
@@ -743,7 +743,7 @@ export function AgreeChart({ counts, previous }: { counts: number[]; previous?: 
             <span className={`lv-lean-needle ${side}${race.done ? ' is-on' : ''}`} style={{ left: lx(now.lean), transform: `translateY(${drop}px)` }}>
               <span ref={needle} className="lv-lean-flag">
                 {leanText(now.lean)} <b>{signed(now.lean)}</b>
-                {before && <em> · was {signed(before.lean)}</em>}
+                {before && <em> · 전 {signed(before.lean)}</em>}
               </span>
               <i className="lv-lean-pin" />
             </span>
@@ -853,7 +853,7 @@ function QuizTiles({ tiles, total, correct, reveal, label, table }: { tiles: Til
               <span className="lv-answer-count">
                 {out || win ? (
                   <>
-                    <b>{t.count}</b> {t.count === 1 ? 'answer' : 'answers'}
+                    응답 <b>{t.count}</b>개
                   </>
                 ) : (
                   ' '
@@ -874,12 +874,12 @@ export function TypedChart({ correct, total, answers, accepted }: { correct: num
   const top = Math.max(1, ...answers.map((a) => a.count))
   const beat = useBeat(total > 0)
   const [revealed, setRevealed] = useState(false)
-  const summary = `${correct} of ${total} got it${accepted?.length ? `: ${accepted[0]}` : ''}. Most typed: ${answers
+  const summary = `${total}명 중 ${correct}명 정답${accepted?.length ? `: ${accepted[0]}` : ''}. 많이 쓴 답: ${answers
     .slice(0, 5)
     .map((a) => `${a.text} (${a.count})`)
     .join(', ')}`
   return (
-    <Figure label={summary} className="lv-quiz" table={<SrTable caption={summary} head={['Typed', 'People', 'Accepted']} rows={answers.map((a) => [a.text, a.count, a.ok ? 'yes' : 'no'])} />}>
+    <Figure label={summary} className="lv-quiz" table={<SrTable caption={summary} head={['쓴 답', '참여자', '정답 인정']} rows={answers.map((a) => [a.text, a.count, a.ok ? '예' : '아니요'])} />}>
       {total > 0 ? <QuizHead beat={beat} revealed={revealed} correct={correct} total={total} answer={accepted?.[0]} /> : <span className="lv-hero-figure">–</span>}
       <RowBars
         onReveal={() => setRevealed(true)}
@@ -890,7 +890,7 @@ export function TypedChart({ correct, total, answers, accepted }: { correct: num
           value: beat ? 0 : a.count / top,
           figure: String(a.count),
           cls: a.ok ? 'is-correct' : 'is-wrong',
-          title: `${a.text}: ${a.count}${a.ok ? ', accepted' : ''}`,
+          title: `${a.text}: ${a.count}${a.ok ? ', 정답 인정' : ''}`,
         }))}
       />
     </Figure>
@@ -907,11 +907,11 @@ function TypedTiles({ correct, total, answers, accepted }: { correct: number; to
       .map((a) => ({ mark: '', text: a.text, count: a.count, right: false }))
     return [right, ...wrong].sort((a, b) => b.count - a.count)
   }, [answers, accepted, correct])
-  const summary = `${correct} of ${total} got it${accepted?.length ? `: ${accepted[0]}` : ''}. Most typed: ${answers
+  const summary = `${total}명 중 ${correct}명 정답${accepted?.length ? `: ${accepted[0]}` : ''}. 많이 쓴 답: ${answers
     .slice(0, 5)
     .map((a) => `${a.text} (${a.count})`)
     .join(', ')}`
-  return <QuizTiles tiles={tiles} total={total} correct={correct} reveal={total > 0} label={summary} table={<SrTable caption={summary} head={['Typed', 'People', 'Accepted']} rows={answers.map((a) => [a.text, a.count, a.ok ? 'yes' : 'no'])} />} />
+  return <QuizTiles tiles={tiles} total={total} correct={correct} reveal={total > 0} label={summary} table={<SrTable caption={summary} head={['쓴 답', '참여자', '정답 인정']} rows={answers.map((a) => [a.text, a.count, a.ok ? '예' : '아니요'])} />} />
 }
 
 // ---------------------------------------------------------------- rank and points
@@ -919,21 +919,21 @@ function TypedTiles({ correct, total, answers, accepted }: { correct: number; to
 export function RankChart({ options, scores, avg, firsts, total }: { options: string[]; scores: number[]; avg: (number | null)[]; firsts: number[]; total: number }) {
   const order = options.map((_, i) => i).sort((a, b) => scores[b] - scores[a] || a - b)
   const top = Math.max(0, ...scores)
-  const summary = `The room's order, from ${total} ${total === 1 ? 'ranking' : 'rankings'}: ` + order.map((i, k) => `${k + 1}. ${options[i]}`).join(', ')
+  const summary = `${total}명이 정한 순위: ` + order.map((i, k) => `${k + 1}. ${options[i]}`).join(', ')
   return (
     <Figure
       label={summary}
-      table={<SrTable caption={summary} head={['Option', 'Average place', 'Ranked first']} rows={order.map((i) => [options[i], avg[i] ?? '–', firsts[i]])} />}
+      table={<SrTable caption={summary} head={['보기', '평균 순위', '1위로 꼽은 수']} rows={order.map((i) => [options[i], avg[i] ?? '–', firsts[i]])} />}
     >
       <RowBars
         rows={order.map((i, k) => ({
           mark: String(k + 1).padStart(2, '0'),
           label: options[i],
           value: top ? scores[i] / top : 0,
-          figure: avg[i] != null ? `avg #${avg[i]}` : '–',
-          delta: firsts[i] ? `· ${firsts[i]}× first` : undefined,
+          figure: avg[i] != null ? `평균 ${avg[i]}위` : '–',
+          delta: firsts[i] ? `· 1위 ${firsts[i]}번` : undefined,
           cls: total && k === 0 ? 'is-lead' : '',
-          title: `${options[i]}: average place ${avg[i] ?? '–'}, ranked first by ${firsts[i]}`,
+          title: `${options[i]}: 평균 ${avg[i] ?? '–'}위, 1위로 꼽은 사람 ${firsts[i]}명`,
         }))}
       />
     </Figure>
@@ -944,17 +944,17 @@ export function PointsChart({ options, totals, total }: { options: string[]; tot
   const sum = totals.reduce((a, b) => a + b, 0)
   const order = options.map((_, i) => i).sort((a, b) => totals[b] - totals[a] || a - b)
   const top = Math.max(0, ...totals)
-  const summary = `${total} ${total === 1 ? 'person' : 'people'} spent ${sum} points: ` + order.map((i) => `${options[i]} ${totals[i]}`).join(', ')
+  const summary = `${total}명이 나눈 점수 ${sum}점: ` + order.map((i) => `${options[i]} ${totals[i]}`).join(', ')
   return (
-    <Figure label={summary} table={<SrTable caption={summary} head={['Option', 'Points', 'Share']} rows={order.map((i) => [options[i], totals[i], pct(share(totals[i], sum))])} />}>
+    <Figure label={summary} table={<SrTable caption={summary} head={['보기', '점수', '비율']} rows={order.map((i) => [options[i], totals[i], pct(share(totals[i], sum))])} />}>
       <RowBars
         rows={order.map((i, k) => ({
           mark: LETTERS[i],
           label: options[i],
           value: top ? totals[i] / top : 0,
-          figure: `${totals[i].toLocaleString('en')} pts · ${pct(share(totals[i], sum))}`,
+          figure: `${totals[i].toLocaleString('ko-KR')}점 · ${pct(share(totals[i], sum))}`,
           cls: sum && k === 0 ? 'is-lead' : '',
-          title: `${options[i]}: ${totals[i]} points`,
+          title: `${options[i]}: ${totals[i]}점`,
         }))}
       />
     </Figure>
@@ -1052,36 +1052,36 @@ export function HistogramChart({ slide, values, median, reveal }: { slide: Numbe
     sparkAt({ x: b.left + x(truth!), y: b.top + base }, { dir: -Math.PI / 2, spread: 2.6, count: 12 })
   }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
   const summary =
-    `${values.length} ${values.length === 1 ? 'guess' : 'guesses'}` +
-    (median != null ? `, median ${formatNumber(median, unit)}` : '') +
-    (truth != null ? `, the truth is ${formatNumber(truth, unit)}` : '') +
-    (surprise != null ? `, room surprise ${surprise} bits` : '') +
+    `예측 ${values.length}개` +
+    (median != null ? `, 가운데 값 ${formatNumber(median, unit)}` : '') +
+    (truth != null ? `, 정답 ${formatNumber(truth, unit)}` : '') +
+    (surprise != null ? `, 놀라움 ${surprise}비트` : '') +
     '.'
   // Chips are measured as mono text (0.6 of the font size per character at the chip's 0.56em) and kept inside the plot.
-  const chipW = (text: string) => text.length * f * 0.56 * 0.62 + f * 0.9
+  const chipW = (text: string) => [...text].reduce((w, ch) => w + (/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/.test(ch) ? 1.65 : 1), 0) * f * 0.56 * 0.62 + f * 0.9
   const chipX = (v: number, text: string) => {
     const w = chipW(text)
     return Math.min(Math.max(x(v) - w / 2, m.left), W - m.right - w)
   }
-  const medianText = median != null ? `Room median ${formatNumber(median, unit)}` : ''
-  const truthText = truth != null ? `The truth: ${formatNumber(truth, unit)}` : ''
+  const medianText = median != null ? `가운데 값 ${formatNumber(median, unit)}` : ''
+  const truthText = truth != null ? `정답: ${formatNumber(truth, unit)}` : ''
   const off = truth != null && median != null ? Math.abs(median - truth) : 0
-  const offText = `off by ${formatNumber(Math.round(off * 100) / 100, unit)}`
+  const offText = `차이 ${formatNumber(Math.round(off * 100) / 100, unit)}`
   const showMedian = median != null && values.length > 0 && step >= 1
   const bracket = showMedian && truth != null && step >= 3 && off > 0 && Math.abs(x(median!) - x(truth)) >= 6
   return (
     <Figure
       label={summary}
       className="lv-hist"
-      table={<SrTable caption={summary} head={['From', 'To', 'Guesses']} rows={bins.map((b) => [formatNumber(b.from), formatNumber(b.to), b.count])} />}
+      table={<SrTable caption={summary} head={['부터', '까지', '예측']} rows={bins.map((b) => [formatNumber(b.from), formatNumber(b.to), b.count])} />}
     >
       <div className="lv-stats is-board">
-        <Stat label="Guesses" value={values.length} on={stats >= 1 || !hasTruth} format={(n) => String(Math.round(n))} />
-        <Stat label="Room median" value={median} on={stats >= 2 || !hasTruth} format={countFormat(median ?? 0, unit)} />
-        {truth != null && <Stat label="The truth" value={truth} gold on={stats >= 3} format={countFormat(truth, unit)} />}
-        {within != null && <Stat label={`Within ±${formatNumber((slide.max - slide.min) * 0.1, unit)}`} value={Math.round(within * 100)} on={stats >= 4} format={(n) => `${Math.round(n)}%`} />}
+        <Stat label="예측 수" value={values.length} on={stats >= 1 || !hasTruth} format={(n) => String(Math.round(n))} />
+        <Stat label="가운데 값" value={median} on={stats >= 2 || !hasTruth} format={countFormat(median ?? 0, unit)} />
+        {truth != null && <Stat label="정답" value={truth} gold on={stats >= 3} format={countFormat(truth, unit)} />}
+        {within != null && <Stat label={`±${formatNumber((slide.max - slide.min) * 0.1, unit)} 안`} value={Math.round(within * 100)} on={stats >= 4} format={(n) => `${Math.round(n)}%`} />}
         {surprise != null && (
-          <Stat label="Surprise" value={surprise} on={stats >= 5} format={(n) => `${countFormat(surprise)(n)} bits`} hint="How unexpected the truth was to this room: −log₂ of the share of guesses near it." />
+          <Stat label="놀라움" value={surprise} on={stats >= 5} format={(n) => `${countFormat(surprise)(n)}비트`} hint="정답이 이 모임에게 얼마나 뜻밖이었는지 보여 줘요: 정답 가까이 예측한 비율의 −log₂ 값이에요." />
         )}
       </div>
       <div ref={ref} className="lv-hist-plot">
@@ -1092,7 +1092,7 @@ export function HistogramChart({ slide, values, median, reveal }: { slide: Numbe
               return (
                 <g key={i}>
                   <rect className={`lv-hist-col${i === tallest && b.count && race.landed[i] ? ' is-tall' : ''}`} x={x(b.from) + 1} y={base - h} width={Math.max(1, bw - 2)} height={h}>
-                    <title>{`${formatNumber(b.from)}–${formatNumber(b.to)}${unit ? ` ${unit}` : ''}: ${b.count} ${b.count === 1 ? 'guess' : 'guesses'}`}</title>
+                    <title>{`${formatNumber(b.from)}–${formatNumber(b.to)}${unit ? ` ${unit}` : ''}: 예측 ${b.count}개`}</title>
                   </rect>
                   {i === tallest && b.count > 0 && race.landed[i] && (
                     <text className="lv-hist-cap" x={x(b.from) + bw / 2} y={base - h - f * 0.3} textAnchor="middle">
@@ -1160,7 +1160,7 @@ function quadrantRows(slide: GridSlide, points: { x: number; y: number }[]): (st
   const names = slide.quadrants ?? [`${slide.xLow}, ${slide.yHigh}`, `${slide.xHigh}, ${slide.yHigh}`, `${slide.xLow}, ${slide.yLow}`, `${slide.xHigh}, ${slide.yLow}`]
   const n = [0, 0, 0, 0]
   for (const p of points) n[(p.y >= 50 ? 0 : 2) + (p.x >= 50 ? 1 : 0)]++
-  return names.map((name, i) => [name || `Quadrant ${i + 1}`, n[i]])
+  return names.map((name, i) => [name || `${i + 1}사분면`, n[i]])
 }
 
 const GRID_SPAN_MS = 1600
@@ -1266,8 +1266,8 @@ export function GridChart({
     }
   }, [animate, has]) // eslint-disable-line react-hooks/exhaustive-deps
   const summary =
-    `${points.length} ${points.length === 1 ? 'person' : 'people'} placed themselves` +
-    (mean ? `; the room's average is ${Math.round(mean.x)} towards “${slide.xHigh}” and ${Math.round(mean.y)} towards “${slide.yHigh}”, out of 100` : '') +
+    `${points.length}명이 자기 자리를 골랐어요` +
+    (mean ? `; 모임 평균은 100 기준으로 “${slide.xHigh}” 쪽 ${Math.round(mean.x)}, “${slide.yHigh}” 쪽 ${Math.round(mean.y)}` : '') +
     '.'
   const pick = (e: PointerEvent<SVGSVGElement>) => {
     if (!onPick) return
@@ -1291,7 +1291,7 @@ export function GridChart({
   const named = !!slide.quadrants
   const showCounts = !!fit && points.length > 0
   return (
-    <Figure label={summary} className="lv-gridfig" table={<SrTable caption={summary} head={['Quadrant', 'People']} rows={tally} />}>
+    <Figure label={summary} className="lv-gridfig" table={<SrTable caption={summary} head={['칸', '참여자']} rows={tally} />}>
       <div className={`lv-grid-wrap${fit ? ' is-fit' : ''}`}>
         <div ref={ref} className="lv-grid-plot">
           {side > 0 && (
@@ -1335,10 +1335,10 @@ export function GridChart({
               {mean && points.length > 0 && (
                 <g className="lv-grid-meanmark">
                   <rect className="lv-grid-mean" x={X(mean.x) - r * 1.5} y={Y(mean.y) - r * 1.5} width={r * 3} height={r * 3} transform={`rotate(45 ${X(mean.x)} ${Y(mean.y)})`}>
-                    <title>{`The room's average: ${Math.round(mean.x)}, ${Math.round(mean.y)}`}</title>
+                    <title>{`모임 평균: ${Math.round(mean.x)}, ${Math.round(mean.y)}`}</title>
                   </rect>
                   <text className="lv-grid-meanlabel" x={X(mean.x) + (mean.x > 70 ? -r * 3 : r * 3)} y={Y(mean.y) + f * 0.3} textAnchor={mean.x > 70 ? 'end' : 'start'}>
-                    Room
+                    모임 평균
                   </text>
                 </g>
               )}
@@ -1426,16 +1426,16 @@ export function Cloud({
   const step = n > 1 ? Math.min(70, CLOUD_IN_MS / (n - 1)) : 0
   const tone = (rank: number) => (rank < Math.max(2, Math.ceil(n * 0.2)) ? 'is-ink' : rank < Math.ceil(n * 0.55) ? 'is-ink-2' : 'is-ink-3')
   const summary = words.length
-    ? `${words.length} words. Most said: ` +
+    ? `단어 ${words.length}개. 많이 나온 말: ` +
       words
         .slice(0, 5)
         .map((w) => `${w.text} (${w.count})`)
         .join(', ')
-    : 'No words yet.'
+    : '아직 들어온 단어가 없어요.'
   return (
-    <Figure label={summary} className="lv-cloudfig" table={<SrTable caption={summary} head={['Word', 'Said by']} rows={words.map((w) => [w.text, w.count])} />}>
+    <Figure label={summary} className="lv-cloudfig" table={<SrTable caption={summary} head={['단어', '말한 사람']} rows={words.map((w) => [w.text, w.count])} />}>
       <div ref={ref} className="lv-cloud" style={{ height }}>
-        {!words.length && <Empty>Words appear here as they come in</Empty>}
+        {!words.length && <Empty>단어가 들어오면 여기에 보여요</Empty>}
         {placed.map((p, rank) => {
           const top = p.count === max && rank === 0
           return (
@@ -1480,14 +1480,14 @@ export function Wall({
   limit?: number
   total?: number
 }) {
-  if (!entries.length) return <Empty>Answers appear here as they come in</Empty>
+  if (!entries.length) return <Empty>응답이 들어오면 여기에 보여요</Empty>
   const shown = limit ? entries.slice(0, limit) : entries
   const more = (total ?? entries.length) - shown.length
   return (
     <div className="lv-wall">
       {more > 0 && (
         <div className="lv-wall-more">
-          Newest {shown.length} of {total ?? entries.length}
+          전체 {total ?? entries.length}개 중 최근 {shown.length}개
         </div>
       )}
       {shown.map((e) => (
@@ -1503,7 +1503,7 @@ export function Wall({
 // ---------------------------------------------------------------- Q&A and the board
 
 export function QaList({ questions, actions }: { questions: QuestionRow[]; actions?: (q: QuestionRow) => ReactNode }) {
-  if (!questions.length) return <Empty>No questions yet. Ask from your phone</Empty>
+  if (!questions.length) return <Empty>아직 질문이 없어요. 휴대폰으로 질문해 주세요</Empty>
   return <QaRows questions={questions} actions={actions} />
 }
 
@@ -1536,14 +1536,14 @@ function QaRows({ questions, actions }: { questions: QuestionRow[]; actions?: (q
         <li key={q.id} className={q.answered ? 'is-answered' : ''}>
           <span className="lv-qa-votes">
             <b>{q.votes}</b>
-            {q.votes === 1 ? 'vote' : 'votes'}
+            공감
           </span>
           <span className="lv-qa-text">{q.text}</span>
           {actions ? <span className="lv-qa-actions">{actions(q)}</span> : <span />}
         </li>
       ))}
     </ol>
-    {fit != null && <div className="lv-footnote">and {questions.length - fit} more {questions.length - fit === 1 ? 'question' : 'questions'} in the console</div>}
+    {fit != null && <div className="lv-footnote">질문 {questions.length - fit}개가 더 있어요 (진행 화면에서 볼 수 있어요)</div>}
     </>
   )
 }
@@ -1593,7 +1593,7 @@ function Podium({ board }: { board: { name: string; score: number }[] }) {
       <div className={`lv-step is-${place}${race.landed[at] ? ' is-landed' : ''}`}>
         <div className="lv-step-name">{p.name}</div>
         <div className="lv-step-score">
-          <CountUp value={race.landed[at] ? p.score : 0} ms={place === 1 ? 1100 : 700} format={(n) => Math.round(n).toLocaleString('en')} /> pts
+          <CountUp value={race.landed[at] ? p.score : 0} ms={place === 1 ? 1100 : 700} format={(n) => Math.round(n).toLocaleString('ko-KR')} />점
         </div>
         <div
           ref={(el) => {
@@ -1620,11 +1620,10 @@ function Podium({ board }: { board: { name: string; score: number }[] }) {
 }
 
 const ordinal = (n: number) => {
-  const teen = n % 100 >= 11 && n % 100 <= 13
   return (
     <>
       {n}
-      <small>{teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}</small>
+      <small>등</small>
     </>
   )
 }
@@ -1640,7 +1639,7 @@ const BOARD_RACE_MS = 3000
  * it. The top three sit a tier above the rest. No movement arrows: the data has no previous ranks.
  */
 export function Board({ board, podium }: { board: { name: string; score: number }[]; podium?: boolean }) {
-  if (!board.length) return <Empty>No scores yet</Empty>
+  if (!board.length) return <Empty>아직 점수가 없어요</Empty>
   if (podium && board.length >= 2) return <Podium board={board} />
   return <ScoreBoard board={board} />
 }
@@ -1707,7 +1706,7 @@ function ScoreBoard({ board }: { board: { name: string; score: number }[] }) {
           >
             <span className="lv-sr">{ordinal(i + 1)} </span>
             <span className="lv-board-name">{b.name}</span>
-            <span className="lv-board-score">{Math.round(b.score * (race.shown[i] ?? 1)).toLocaleString('en')}</span>
+            <span className="lv-board-score">{Math.round(b.score * (race.shown[i] ?? 1)).toLocaleString('ko-KR')}</span>
             <span className="lv-board-track">
               <span
                 ref={(el) => {
@@ -1737,10 +1736,10 @@ export type HostActions = {
  * reading them. Keyed by position, so only a new card plays its entrance.
  */
 function Facedown({ answered }: { answered: number }) {
-  if (answered === 0) return <Empty>Answers appear here at the reveal</Empty>
+  if (answered === 0) return <Empty>결과를 공개하면 응답이 여기에 보여요</Empty>
   const shown = Math.min(answered, 48)
   return (
-    <div className="lv-facedown" aria-label={`${answered} ${answered === 1 ? 'answer' : 'answers'} in, hidden until the reveal`}>
+    <div className="lv-facedown" aria-label={`응답 ${answered}개 들어옴, 결과 공개 전까지 가려져 있어요`}>
       {Array.from({ length: shown }, (_, i) => (
         <span key={i} className={`lv-facedown-card${i === shown - 1 ? ' is-new' : ''}`} style={{ rotate: `${((i * 37) % 7) - 3}deg` }} aria-hidden />
       ))}
@@ -1770,7 +1769,7 @@ export function SlideResults({
 }) {
   const r = hidden ? undefined : results
   if (slide.kind === 'quiz' && slide.typed) {
-    if (hidden || r?.kind !== 'typed') return <Empty>{hidden ? 'Answers stay hidden until the buzzer' : 'Answers appear here'}</Empty>
+    if (hidden || r?.kind !== 'typed') return <Empty>{hidden ? '시간이 끝날 때까지 응답은 가려져 있어요' : '응답이 여기에 보여요'}</Empty>
     if (!compact) return <TypedTiles correct={r.correct} total={r.total} answers={r.answers} accepted={slide.typed} />
     return <TypedChart correct={r.correct} total={r.total} answers={r.answers} accepted={slide.typed} />
   }
@@ -1778,7 +1777,7 @@ export function SlideResults({
     const c = r?.kind === 'choice' ? r : { counts: slide.options.map(() => 0), total: 0 }
     const correct = hidden ? -1 : slide.correct
     const got = correct >= 0 ? (c.counts[correct] ?? 0) : 0
-    const summary = hidden ? `${slide.options.length} options: ${slide.options.join(', ')}` : `${got} of ${c.total} got it right. ` + slide.options.map((o, i) => `${o}: ${c.counts[i]}${i === correct ? ' (right)' : ''}`).join('; ')
+    const summary = hidden ? `보기 ${slide.options.length}개: ${slide.options.join(', ')}` : `${c.total}명 중 ${got}명 정답. ` + slide.options.map((o, i) => `${o}: ${c.counts[i]}${i === correct ? ' (정답)' : ''}`).join('; ')
     return (
       <QuizTiles
         tiles={slide.options.map((o, i) => ({ mark: LETTERS[i], text: o, count: c.counts[i] ?? 0, right: i === correct }))}
@@ -1786,7 +1785,7 @@ export function SlideResults({
         correct={got}
         reveal={correct >= 0}
         label={summary}
-        table={<SrTable caption={summary} head={['Option', 'Answers']} rows={slide.options.map((o, i) => [o, hidden ? '–' : (c.counts[i] ?? 0)])} />}
+        table={<SrTable caption={summary} head={['보기', '응답']} rows={slide.options.map((o, i) => [o, hidden ? '–' : (c.counts[i] ?? 0)])} />}
       />
     )
   }
@@ -1847,7 +1846,7 @@ export function SlideResults({
       return <PointsChart options={slide.options} totals={c.totals} total={c.total} />
     }
     case 'number':
-      if (hidden) return <Empty>Guesses stay hidden until the reveal</Empty>
+      if (hidden) return <Empty>결과를 공개할 때까지 예측은 가려져 있어요</Empty>
       return <HistogramChart slide={slide} values={r?.kind === 'number' ? r.values : []} median={r?.kind === 'number' ? r.median : null} reveal />
     case 'grid':
       return <GridChart slide={slide} points={r?.kind === 'grid' ? r.points : []} mean={r?.kind === 'grid' ? r.mean : null} fit={!compact} />

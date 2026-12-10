@@ -95,7 +95,7 @@ body {
   background: transparent;
   padding: 12px 18px;
   min-height: 44px;
-  font-size: 15px;
+  font-size: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -140,7 +140,7 @@ body {
 .lv-btn.is-small {
   min-height: 34px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .lv-btn.is-block {
   width: 100%;
@@ -152,7 +152,7 @@ body {
 }
 .lv-field > span {
   font-family: var(--sds-font-mono);
-  font-size: 11px;
+  font-size: 15px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--sds-ink-3);
@@ -162,7 +162,7 @@ body {
   border: 1px solid var(--sds-line-strong);
   background: var(--sds-card);
   padding: 12px 14px;
-  font-size: 16px; /* 16px: iOS does not zoom */
+  font-size: 19px; /* 16px: iOS does not zoom */
   min-height: 46px;
 }
 .lv-input:focus {
@@ -176,7 +176,7 @@ textarea.lv-input {
 }
 .lv-input.is-code {
   font-family: var(--sds-font-mono);
-  font-size: 34px;
+  font-size: 41px;
   letter-spacing: 0.4em;
   text-align: center;
   text-transform: uppercase;
@@ -1459,7 +1459,7 @@ textarea.lv-input {
   padding: 14px 0;
   border-bottom: 1px solid var(--sds-line);
   font-family: var(--sds-font-mono);
-  font-size: 12px;
+  font-size: 15px;
   letter-spacing: 0.08em;
   color: var(--sds-ink-3);
   gap: 12px;
@@ -1475,14 +1475,14 @@ textarea.lv-input {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 22px;
-  font-size: 17px;
+  font-size: 20px;
 }
 .lv-joinform {
   display: grid;
   gap: 22px;
 }
 .lv-phone-main .lv-title {
-  font-size: clamp(26px, 7.4vw, 36px);
+  font-size: clamp(30px, 8.6vw, 42px);
 }
 .lv-phone-bottom {
   border-top: 1px solid var(--sds-line);
@@ -1503,7 +1503,7 @@ textarea.lv-input {
   appearance: none;
   border: 0;
   background: transparent;
-  font-size: 24px;
+  font-size: 29px;
   width: 44px;
   height: 44px;
   display: grid;
@@ -1530,7 +1530,7 @@ textarea.lv-input {
   padding: 14px 16px;
   background: var(--sds-card);
   border: 1px solid var(--sds-line-strong);
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.3;
   transition:
     border-color var(--sds-dur-fast) var(--sds-ease),
@@ -1544,7 +1544,7 @@ textarea.lv-input {
   cursor: default;
 }
 .lv-choice .lv-bar-mark {
-  font-size: 13px;
+  font-size: 16px;
 }
 .lv-choice.is-picked {
   border-color: var(--sds-gold);
@@ -1565,10 +1565,10 @@ textarea.lv-input {
   grid-template-columns: 1fr;
   align-content: space-between;
   min-height: 132px;
-  font-size: 16px;
+  font-size: 19px;
 }
 .lv-choices.is-quiz .lv-bar-mark {
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .lv-scalepick {
@@ -1583,7 +1583,7 @@ textarea.lv-input {
   border: 1px solid var(--sds-line-strong);
   background: var(--sds-card);
   font-family: var(--sds-font-mono);
-  font-size: 16px;
+  font-size: 19px;
   padding: 0;
 }
 .lv-scalepick button.is-picked {
@@ -1599,7 +1599,7 @@ textarea.lv-input {
   padding: 14px 16px;
   border: 1px solid var(--sds-line);
   background: var(--sds-card);
-  font-size: 15px;
+  font-size: 18px;
 }
 .lv-status::before {
   content: '';
@@ -1613,7 +1613,7 @@ textarea.lv-input {
 }
 .lv-big {
   font-family: var(--sds-font-display);
-  font-size: 64px;
+  font-size: 77px;
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -1647,7 +1647,7 @@ textarea.lv-input {
   min-width: 52px;
   min-height: 44px;
   font-family: var(--sds-font-mono);
-  font-size: 14px;
+  font-size: 17px;
   display: grid;
   place-items: center;
   line-height: 1.1;
@@ -1663,7 +1663,7 @@ textarea.lv-input {
   gap: 12px;
   padding-top: 18px;
   border-top: 1px solid var(--sds-line);
-  font-size: 15px;
+  font-size: 18px;
 }
 .lv-choice.is-agree {
   min-height: 52px;
@@ -1692,7 +1692,7 @@ textarea.lv-input {
   border-color: var(--sds-gold);
 }
 .lv-ranklist .lv-bar-mark {
-  font-size: 13px;
+  font-size: 16px;
 }
 .lv-rank-moves {
   display: flex;
@@ -1705,12 +1705,12 @@ textarea.lv-input {
 .lv-points-left {
   display: grid;
   gap: 8px;
-  font-size: 15px;
+  font-size: 18px;
   color: var(--sds-ink-2);
 }
 .lv-points-left b {
   font-family: var(--sds-font-sans);
-  font-size: 22px;
+  font-size: 26px;
   color: var(--sds-ink);
 }
 .lv-points-meter {
@@ -1731,13 +1731,13 @@ textarea.lv-input {
   align-items: center;
 }
 .lv-pointrow-label {
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.3;
 }
 .lv-pointrow .lv-btn {
   min-height: 44px;
   padding: 0;
-  font-size: 20px;
+  font-size: 24px;
 }
 .lv-pointrow-n {
   text-align: center;
@@ -1752,7 +1752,7 @@ textarea.lv-input {
 }
 .lv-input.is-number {
   font-family: var(--sds-font-sans);
-  font-size: 32px;
+  font-size: 38px;
   font-weight: 600;
   min-height: 64px;
 }
@@ -1771,7 +1771,7 @@ textarea.lv-input {
 }
 .lv-streak {
   font-family: var(--sds-font-mono);
-  font-size: 12px;
+  font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sds-ink-2);
@@ -1863,7 +1863,7 @@ textarea.lv-input {
   min-height: 34px;
   padding: 4px 10px;
   font-family: var(--sds-font-sans);
-  font-size: 14px;
+  font-size: 17px;
 }
 .lv-libstatus .lv-btn {
   font-family: var(--sds-font-sans);
@@ -3643,7 +3643,7 @@ textarea.lv-input {
   display: block;
   white-space: nowrap;
   font-family: var(--sds-font-mono);
-  font-size: 11px;
+  font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sds-ink-2);
@@ -3671,7 +3671,7 @@ textarea.lv-input {
   position: fixed;
   z-index: 30;
   pointer-events: none;
-  font-size: 34px;
+  font-size: 41px;
   line-height: 1;
   translate: -50% 0;
   animation: lv-rx-fly 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
@@ -3771,4 +3771,22 @@ textarea.lv-input {
   .lv-rx-fly {
     display: none;
   }
+}
+
+/* ---------------------------------------------------------------- 한국어판 (live-vote-ko)
+ * 한글 글꼴은 theme.css 의 --sds-font-* 에 넣었습니다.
+ * 한글은 단어 중간에서 줄이 끊기지 않게 하고(keep-all), 긴 영어 주소 같은 것만 어디서든 끊습니다.
+ * 영어용 대문자·넓은 자간은 한글에선 듬성듬성해 보여서 줄입니다. 휴대폰 화면 글씨는 원본보다 약 1.2배 큽니다.
+ */
+html:lang(ko) .lv {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+html:lang(ko) .lv-phone-main {
+  line-height: 1.6;
+}
+html:lang(ko) .lv-eyebrow,
+html:lang(ko) .lv-phone-top {
+  letter-spacing: 0.02em;
 }

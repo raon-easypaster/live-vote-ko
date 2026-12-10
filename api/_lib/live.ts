@@ -211,7 +211,9 @@ export function supabaseStore(url: string, key: string): LiveStore {
       ...rest,
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`,
+        // 한국어판: Supabase 의 새 비밀 키(sb_secret_…)는 JWT 가 아니어서 Bearer 로 보내면 거절될 수 있습니다.
+        // 예전 service_role 키(eyJ… 로 시작하는 JWT)일 때만 Authorization 을 붙입니다.
+        ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
         'Content-Type': 'application/json',
         ...(prefer ? { Prefer: prefer } : {}),
         ...((headers as Record<string, string>) ?? {}),

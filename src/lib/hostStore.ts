@@ -34,7 +34,7 @@ export function download(name: string, body: string, type: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
-export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'session'
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9\uac00-\ud7a3]+/g, '-').replace(/^-|-$/g, '') || 'session'
 
 export type LibraryStatus = 'loading' | 'shared' | 'local' | 'locked'
 

@@ -10,9 +10,9 @@ import { cue } from '../motion/sound'
 export function JoinCard({ code, url, host }: { code: string; url: string; host: string }) {
   return (
     <div className="lv-joincard">
-      <Qr value={url} label={`QR code: join at ${host} with code ${code}`} playful />
+      <Qr value={url} label={`QR 코드: ${host}에서 참여 코드 ${code} 입력`} playful />
       <div>
-        <div className="lv-eyebrow">Join on your phone</div>
+        <div className="lv-eyebrow">휴대폰으로 참여하기</div>
         <div className="lv-joincard-url">{host}</div>
         <div className="lv-joincard-code">{code}</div>
       </div>
@@ -81,11 +81,11 @@ function LobbyPile({ joined, participants }: { joined: string[]; participants: n
     el.animate([{ transform: `translateY(${-step}px)` }, { transform: 'translateY(0)' }], { duration: 420, easing: 'cubic-bezier(0.55, 0, 1, 0.45)' })
   })
   return (
-    <div className="lv-pile" aria-label={`${total} joined`}>
+    <div className="lv-pile" aria-label={`${total}명 참여`}>
       <div className="lv-pile-head">
-        <span>Arrivals</span>
+        <span>들어온 분</span>
         <span>
-          <b>{total}</b> here
+          <b>{total}</b>명
         </span>
       </div>
       <div className="lv-pile-stack" ref={stack}>
@@ -102,7 +102,7 @@ function LobbyPile({ joined, participants }: { joined: string[]; participants: n
             <div key={c.key} className={`lv-pile-card${i === shown.length - 1 ? ' is-new' : ''}`} style={style}>
               <Glyph h={h} />
               <div className="lv-pile-text">
-                <span className="lv-pile-no">No. {String(c.no).padStart(2, '0')}</span>
+                <span className="lv-pile-no">{String(c.no).padStart(2, '0')}번</span>
                 <span className="lv-pile-name">{c.name}</span>
               </div>
             </div>
@@ -184,7 +184,7 @@ export function Stage({
         <div className="lv-joinline">
           <span>{host}</span>
           <b>{code}</b>
-          <Qr value={url} size={52} label={`QR code for ${host}, code ${code}`} />
+          <Qr value={url} size={52} label={`QR 코드: ${host}, 참여 코드 ${code}`} />
           {topControls}
         </div>
       </header>
@@ -192,7 +192,7 @@ export function Stage({
       {/* Keyed by slide, so every slide change replays the entrance. */}
       <main key={slide.id} className={`lv-stage-main lv-enter${slide.kind === 'content' ? '' : ' is-question'}${showResults ? '' : ' is-held'}`}>
         <div className="lv-eyebrow">
-          {slide.kind === 'content' ? slide.eyebrow || `${index + 1} / ${count}` : `${paced ? 'Self-paced · ' : ''}${KIND_LABEL[slide.kind]} · ${index + 1} / ${count}`}
+          {slide.kind === 'content' ? slide.eyebrow || `${index + 1} / ${count}` : `${paced ? '각자 진행 · ' : ''}${KIND_LABEL[slide.kind]} · ${index + 1} / ${count}`}
         </div>
         {slide.kind === 'content' ? (
           <>
@@ -215,12 +215,12 @@ export function Stage({
               {!showResults && ANSWERABLE.has(slide.kind) && slide.kind !== 'quiz' && (
                 <div className="lv-tally">
                   <b key={answered}>{answered}</b>
-                  <span>{answered === 1 ? 'answer in' : 'answers in'}</span>
+                  <span>개 응답</span>
                 </div>
               )}
               {clock && !quizLead && (
                 <div className={`lv-count${remaining! <= 5 ? ' is-low' : ''}`} aria-live="off">
-                  {remaining! > 0 ? Math.ceil(remaining!) : slide.kind === 'quiz' ? 0 : <span className="lv-timesup">Time’s up</span>}
+                  {remaining! > 0 ? Math.ceil(remaining!) : slide.kind === 'quiz' ? 0 : <span className="lv-timesup">시간 끝</span>}
                 </div>
               )}
             </div>
@@ -229,7 +229,7 @@ export function Stage({
                 <span key={lead} className="lv-lead-n">
                   {lead}
                 </span>
-                <span className="lv-eyebrow is-plain">Get ready</span>
+                <span className="lv-eyebrow is-plain">준비하세요</span>
               </div>
             ) : (
               <SlideResults slide={slide} results={results} hidden={!showResults} host={actions} answered={answered} />
@@ -242,11 +242,11 @@ export function Stage({
       <footer className="lv-stage-bottom">
         <div className="lv-stage-stats">
           <span>
-            <b>{participants}</b> joined
+            <b>{participants}</b>명 참여
           </span>
           {ANSWERABLE.has(slide.kind) && (
             <span>
-              <b>{answered}</b> {answered === 1 ? 'answer' : 'answers'}
+              응답 <b>{answered}</b>개
             </span>
           )}
         </div>

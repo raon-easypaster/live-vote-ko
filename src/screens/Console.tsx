@@ -18,7 +18,7 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
       <div className="lv">
         <div className="lv-phone">
           <div className="lv-status is-quiet" style={{ marginTop: 24 }}>
-            {error ? (error.status === 403 ? 'This browser’s host key does not match the session.' : `Cannot reach the session (${error.error}). Retrying…`) : 'Connecting…'}
+            {error ? (error.status === 403 ? '이 브라우저의 진행자 키가 이 모임과 맞지 않아요.' : `모임에 연결할 수 없어요 (${error.error}). 다시 연결하는 중…`) : '연결하는 중…'}
           </div>
         </div>
       </div>
@@ -32,12 +32,12 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
       <main className="lv-console">
         <header className="lv-phone-top">
           <span>
-            <b>{s.code}</b> · console · {s.participants} joined
+            <b>{s.code}</b> · 진행 화면 · {s.participants}명 참여
           </span>
           <span className="lv-row">
             {remaining != null && (
-              <span className={`lv-mono${remaining <= 5 ? ' lv-gold' : ''}`} aria-label="Seconds left">
-                {Math.max(0, Math.ceil(remaining))}s
+              <span className={`lv-mono${remaining <= 5 ? ' lv-gold' : ''}`} aria-label="남은 시간(초)">
+                {Math.max(0, Math.ceil(remaining))}초
               </span>
             )}
             {themeBtn}
@@ -46,8 +46,8 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
 
         <section className="lv-console-now">
           <div className="lv-eyebrow">
-            Now · {s.index + 1} / {s.count} · {KIND_LABEL[slide.kind]}
-            {answerable ? ` · ${s.answered} ${s.answered === 1 ? 'answer' : 'answers'}` : ''}
+            지금 · {s.index + 1} / {s.count} · {KIND_LABEL[slide.kind]}
+            {answerable ? ` · 응답 ${s.answered}개` : ''}
           </div>
           <h1 className="lv-title" style={{ fontSize: 24 }}>
             {slide.title}
@@ -56,58 +56,58 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
             <p className="lv-console-notes">{slide.notes}</p>
           ) : (
             <p className="lv-muted" style={{ margin: 0, fontSize: 14 }}>
-              No notes for this slide.
+              이 슬라이드에는 메모가 없어요.
             </p>
           )}
         </section>
 
         <div className="lv-console-controls">
           <button className="lv-btn" onClick={() => goto(s.index - 1)} disabled={s.index === 0}>
-            ← Back
+            ← 이전
           </button>
           <button className="lv-btn is-ink" onClick={() => goto(s.index + 1)} disabled={s.index >= s.count - 1}>
-            Next →
+            다음 →
           </button>
           {answerable && (
             <button className={`lv-btn${s.showResults ? ' is-on' : ''}`} onClick={() => control('results', { on: !s.showResults })}>
               {slide.kind === 'quiz'
-                ? 'Reveal'
+                ? '정답 공개'
                 : slide.kind === 'number'
                   ? s.showResults
-                    ? 'Hide the truth'
-                    : 'Reveal the truth'
+                    ? '정답 숨기기'
+                    : '정답 공개'
                   : s.showResults
-                    ? 'Hide results'
-                    : 'Reveal results'}
+                    ? '결과 숨기기'
+                    : '결과 공개'}
             </button>
           )}
           {answerable && slide.kind !== 'quiz' && (
             <button className={`lv-btn${s.accepting ? ' is-on' : ''}`} onClick={() => control('accepting', { on: !s.accepting })}>
-              {s.accepting ? 'Close voting' : 'Open voting'}
+              {s.accepting ? '응답 마감' : '응답 받기'}
             </button>
           )}
           {slide.kind !== 'quiz' && slide.timer && !paced && (
             <button className="lv-btn" onClick={() => control('timer')}>
-              Restart the {slide.timer}s timer
+              {slide.timer}초 타이머 다시 시작
             </button>
           )}
         </div>
 
         {s.held.length > 0 && (
           <section className="lv-console-section">
-            <div className="lv-eyebrow">Held by the word filter · {s.held.length}</div>
+            <div className="lv-eyebrow">단어 거르기에 걸린 확인 대기 응답 · {s.held.length}개</div>
             <ul className="lv-held">
               {s.held.map((h) => (
                 <li key={h.id}>
                   <span>
-                    <small>{h.id.startsWith('q:') ? 'Question' : h.id.startsWith('w:') ? 'Word' : 'Answer'}</small>
+                    <small>{h.id.startsWith('q:') ? '질문' : h.id.startsWith('w:') ? '단어' : '응답'}</small>
                     {h.text}
                   </span>
                   <button className="lv-btn is-small" onClick={() => approve(h.id)}>
-                    Show
+                    보이기
                   </button>
                   <button className="lv-btn is-small is-quiet" onClick={() => reject(h.id)}>
-                    Hide
+                    숨기기
                   </button>
                 </li>
               ))}
@@ -117,14 +117,14 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
 
         {(answerable || slide.kind === 'qa') && (
           <section className="lv-console-section lv-console-results">
-            <div className="lv-eyebrow">On screen{!s.showResults && answerable ? ' (results hidden from the room)' : ''}</div>
+            <div className="lv-eyebrow">화면에 보이는 내용{!s.showResults && answerable ? ' (지금은 사람들에게 결과를 숨긴 상태)' : ''}</div>
             <SlideResults slide={slide} results={s.results} compact host={{ qa: actions.qa, note: actions.note }} />
           </section>
         )}
 
         {paced && s.progress && (
           <section className="lv-console-section">
-            <div className="lv-eyebrow">Self-paced · answers per slide</div>
+            <div className="lv-eyebrow">각자 진행 · 슬라이드별 응답 수</div>
             <ol className="lv-progress">
               {s.deck.slides.map((x, i) => (
                 <li key={x.id} className={i === s.index ? 'is-on' : ''}>
@@ -142,7 +142,7 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
 
         {next && (
           <section className="lv-console-section">
-            <div className="lv-eyebrow">Up next · {KIND_LABEL[next.kind]}</div>
+            <div className="lv-eyebrow">다음 순서 · {KIND_LABEL[next.kind]}</div>
             <p style={{ margin: 0, fontSize: 17 }}>{next.title}</p>
             {next.notes && <p className="lv-console-notes is-quiet">{next.notes}</p>}
           </section>
@@ -150,7 +150,7 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
 
         {!paced && (
           <section className="lv-console-section">
-            <div className="lv-eyebrow">Jump to</div>
+            <div className="lv-eyebrow">바로 가기</div>
             <ol className="lv-jump">
               {s.deck.slides.map((x, i) => (
                 <li key={x.id}>
@@ -165,33 +165,33 @@ export function Console({ hosting, themeBtn }: { hosting: Hosting; themeBtn: Rea
         )}
 
         <section className="lv-console-section">
-          <div className="lv-eyebrow">Run it from your phone</div>
+          <div className="lv-eyebrow">휴대폰으로 진행하기</div>
           {handover ? (
             <div className="lv-row" style={{ alignItems: 'flex-start', gap: 16 }}>
-              <Qr value={consoleUrl(hosting, true)} size={180} label="QR code: this console on your phone, with the host key" />
+              <Qr value={consoleUrl(hosting, true)} size={180} label="QR 코드: 진행자 키가 담긴 이 진행 화면을 휴대폰에서 열어요" />
               <p className="lv-muted" style={{ margin: 0, fontSize: 13, maxWidth: '32ch' }}>
-                This code carries the host key. Scan it with your own phone, then hide it. Never show it in the shared window.
+                이 코드에는 진행자 키가 담겨 있어요. 내 휴대폰으로 찍은 다음 숨겨 주세요. 사람들이 보는 화면에는 절대 띄우지 마세요.
               </p>
             </div>
           ) : (
             <button className="lv-btn is-small" style={{ justifySelf: 'start' }} onClick={() => setHandover(true)}>
-              Show the phone QR (not while sharing this window)
+              휴대폰용 QR 보이기 (이 창을 화면 공유하는 중에는 누르지 마세요)
             </button>
           )}
           {handover && (
             <button className="lv-btn is-small is-quiet" style={{ justifySelf: 'start' }} onClick={() => setHandover(false)}>
-              Hide the QR
+              QR 숨기기
             </button>
           )}
         </section>
         <div className="lv-row" style={{ justifyContent: 'space-between', padding: '8px 0 32px' }}>
           {s.phase === 'live' ? (
-            <button className="lv-btn is-small is-quiet" onClick={() => confirm('End the session? Phones will stop accepting answers.') && control('end')}>
-              End the session
+            <button className="lv-btn is-small is-quiet" onClick={() => confirm('모임을 마칠까요? 마치면 휴대폰에서 더 이상 응답을 받지 않아요.') && control('end')}>
+              모임 마치기
             </button>
           ) : (
             <a className="lv-btn is-small is-ink" href={`/live/host?report=${s.code}`}>
-              The report
+              결과 보고서
             </a>
           )}
         </div>

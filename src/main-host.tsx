@@ -6,7 +6,7 @@ import './styles/app.css'
 import { Host } from './screens/Host'
 // The host. No analytics: the URL carries the session code.
 
-document.title = `Host · ${BRAND.name}`
+document.title = `진행자 · ${BRAND.name}`
 const root = document.getElementById('root')
 if (root)
   createRoot(root).render(

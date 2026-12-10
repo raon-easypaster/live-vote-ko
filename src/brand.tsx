@@ -6,7 +6,7 @@ const env = import.meta.env
 
 export const BRAND = {
   /** Shown in the top bars, the browser tab and the report. */
-  name: (env.VITE_BRAND_NAME as string | undefined) || 'Live',
+  name: (env.VITE_BRAND_NAME as string | undefined) || '실시간 투표',
   /** A logo in public/ or a full URL. Set VITE_BRAND_LOGO to an empty value to show the name only. */
   logo: (env.VITE_BRAND_LOGO as string | undefined) ?? '/logo.svg',
   /** Where the phone's last screen links to, for example https://example.org. Empty: no link. */

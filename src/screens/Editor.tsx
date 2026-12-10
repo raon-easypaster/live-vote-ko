@@ -85,10 +85,10 @@ export function Editor({
 
   const goLive = async () => {
     const clean = cleanDeck(deck)
-    if (!clean) return setErr('Every poll and quiz needs a question and at least two options.')
-    if (clean.slides.length !== deck.slides.length) return setErr('A slide is missing its question or options. Check each one in the list.')
+    if (!clean) return setErr('모든 투표와 퀴즈에는 질문과 두 개 이상의 선택지가 있어야 해요.')
+    if (clean.slides.length !== deck.slides.length) return setErr('질문이나 선택지가 빠진 슬라이드가 있어요. 목록에서 하나씩 확인해 주세요.')
     if (clean.settings?.paced && clean.slides.some((x) => x.kind === 'quiz' || x.kind === 'leaderboard'))
-      return setErr('A self-paced deck cannot have quizzes or leaderboards: they need the host’s clock. Remove them or switch self-paced off in Settings.')
+      return setErr('각자 진행하는 슬라이드 모음에는 퀴즈나 순위표를 넣을 수 없어요. 진행자의 시간에 맞춰야 하기 때문이에요. 퀴즈와 순위표를 빼거나, 설정에서 [각자 진행]을 꺼 주세요.')
     setBusy(true)
     setErr('')
     try {
@@ -99,9 +99,9 @@ export function Editor({
       const e = x as ApiError
       if (e.status === 403) {
         setNeedKey(true)
-        setErr('Going live needs the admin key (LIVE_ADMIN_KEY).')
-      } else if (e.status === 503) setErr('Live sessions are not switched on: run supabase/migrations/0001_live.sql in Supabase and set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.')
-      else setErr('Could not go live. Try again.')
+        setErr('모임을 시작하려면 관리자 키(LIVE_ADMIN_KEY)가 필요해요.')
+      } else if (e.status === 503) setErr('모임 기능이 아직 켜져 있지 않아요. Supabase에서 supabase/migrations/0001_live.sql 파일을 실행하고, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY 값을 설정해 주세요.')
+      else setErr('모임을 시작하지 못했어요. 다시 해 보세요.')
     } finally {
       setBusy(false)
     }
@@ -111,7 +111,7 @@ export function Editor({
     <div className="lv lv-host">
       <header className="lv-hostbar">
         <div className="lv-row" style={{ flex: '1 1 320px' }}>
-          <button className="lv-btn is-quiet is-small" onClick={onBack} aria-label="Back to the library">
+          <button className="lv-btn is-quiet is-small" onClick={onBack} aria-label="보관함으로 돌아가기">
             ←
           </button>
           <input
@@ -119,7 +119,7 @@ export function Editor({
             style={{ maxWidth: 420, fontFamily: 'var(--sds-font-display)', fontSize: 20, background: 'transparent', borderColor: 'transparent' }}
             value={deck.title}
             maxLength={LIMITS.title}
-            aria-label="Deck title"
+            aria-label="슬라이드 모음 제목"
             onChange={(e) => setDeck({ ...deck, title: e.target.value })}
           />
         </div>
@@ -129,21 +129,21 @@ export function Editor({
               className="lv-input"
               style={{ width: 200, minHeight: 34, fontSize: 14, padding: '6px 10px' }}
               type="password"
-              placeholder="Admin key"
+              placeholder="관리자 키"
               value={key}
               onChange={(e) => setKey(e.target.value)}
-              aria-label="Admin key"
+              aria-label="관리자 키"
             />
           )}
           <button className="lv-btn is-small" onClick={() => download(`${slug(deck.title)}.live.json`, JSON.stringify({ deck }, null, 2), 'application/json')}>
-            Export JSON
+            JSON 내보내기
           </button>
-          <span className="lv-mono lv-muted" style={{ fontSize: 11 }} title={shared ? 'Saved to the shared library on the server' : 'Saved in this browser only'}>
-            {shared ? 'Saved · shared' : 'Saved · this browser'}
+          <span className="lv-mono lv-muted" style={{ fontSize: 11 }} title={shared ? '서버의 공유 보관함에 저장됐어요' : '이 브라우저에만 저장됐어요'}>
+            {shared ? '저장됨 · 공유 보관함' : '저장됨 · 이 브라우저'}
           </span>
           {themeBtn}
           <button className="lv-btn is-primary is-small" onClick={goLive} disabled={busy}>
-            {busy ? 'Starting…' : 'Go live'}
+            {busy ? '시작하는 중…' : '시작하기'}
           </button>
         </div>
         {err && (
@@ -153,16 +153,16 @@ export function Editor({
         )}
       </header>
       <div className="lv-editor">
-        <nav className="lv-rail" aria-label="Slides">
+        <nav className="lv-rail" aria-label="슬라이드 목록">
           <button className={`lv-railitem is-settings${sel === -1 ? ' is-on' : ''}`} onClick={() => setSel(-1)} aria-current={sel === -1}>
             <span className="lv-mono">⚙</span>
             <span>
-              <small>Session</small>
-              Settings
+              <small>모임</small>
+              설정
               {deck.settings && (
                 <span className="lv-chips">
-                  {deck.settings.paced && <span>Self-paced</span>}
-                  {deck.settings.hold && <span>Filter</span>}
+                  {deck.settings.paced && <span>각자 진행</span>}
+                  {deck.settings.hold && <span>거르기</span>}
                 </span>
               )}
             </span>
@@ -173,11 +173,11 @@ export function Editor({
               <span>
                 <small>
                   {KIND_LABEL[s.kind]}
-                  {s.kind === 'quiz' && s.typed ? ' · typed' : ''}
-                  {s.timer ? ` · ${s.timer}s` : ''}
-                  {s.notes ? ' · notes' : ''}
+                  {s.kind === 'quiz' && s.typed ? ' · 직접 입력' : ''}
+                  {s.timer ? ` · ${s.timer}초` : ''}
+                  {s.notes ? ' · 메모' : ''}
                 </small>
-                {s.title || <em className="lv-muted">No title</em>}
+                {s.title || <em className="lv-muted">제목 없음</em>}
               </span>
             </button>
           ))}
@@ -189,7 +189,7 @@ export function Editor({
             ))}
           </div>
         </nav>
-        <section className="lv-form" aria-label={sel === -1 ? 'Session settings' : 'Edit slide'}>
+        <section className="lv-form" aria-label={sel === -1 ? '모임 설정' : '슬라이드 편집'}>
           {sel === -1 ? (
             <SettingsForm settings={deck.settings ?? {}} shared={shared} onChange={(settings) => setDeck({ ...deck, settings })} />
           ) : (
@@ -199,17 +199,17 @@ export function Editor({
                   {KIND_LABEL[slide.kind]} · {sel + 1} / {deck.slides.length}
                 </div>
                 <div className="lv-row">
-                  <button className="lv-btn is-small is-quiet" onClick={() => move(-1)} disabled={sel === 0} aria-label="Move up">
+                  <button className="lv-btn is-small is-quiet" onClick={() => move(-1)} disabled={sel === 0} aria-label="위로 옮기기">
                     ↑
                   </button>
-                  <button className="lv-btn is-small is-quiet" onClick={() => move(1)} disabled={sel === deck.slides.length - 1} aria-label="Move down">
+                  <button className="lv-btn is-small is-quiet" onClick={() => move(1)} disabled={sel === deck.slides.length - 1} aria-label="아래로 옮기기">
                     ↓
                   </button>
                   <button className="lv-btn is-small is-quiet" onClick={duplicate}>
-                    Duplicate
+                    복제
                   </button>
                   <button className="lv-btn is-small is-quiet" onClick={remove} disabled={deck.slides.length === 1}>
-                    Delete
+                    삭제
                   </button>
                 </div>
               </div>
@@ -241,14 +241,14 @@ function OptionsField({
 }) {
   return (
     <div className="lv-field">
-      <span>Options{onCorrect ? ' · tick the right one' : ''}</span>
+      <span>선택지{onCorrect ? ' · 정답을 눌러 표시하세요' : ''}</span>
       {options.map((o, i) => (
         <div key={i} className="lv-optrow">
           {onCorrect ? (
             <button
               className={`lv-check${correct === i ? ' is-on' : ''}`}
               aria-pressed={correct === i}
-              aria-label={`Mark ${LETTERS[i]} as the right answer`}
+              aria-label={`정답으로 표시: 선택지 ${LETTERS[i]}`}
               onClick={() => onCorrect(i)}
             >
               {LETTERS[i]}
@@ -262,13 +262,13 @@ function OptionsField({
             className="lv-input"
             value={o}
             maxLength={LIMITS.option}
-            aria-label={`Option ${LETTERS[i]}`}
+            aria-label={`선택지 ${LETTERS[i]}`}
             onChange={(e) => onChange(options.map((x, j) => (j === i ? e.target.value : x)))}
           />
           <button
             className="lv-btn is-small is-quiet"
             disabled={options.length <= lo}
-            aria-label={`Remove option ${LETTERS[i]}`}
+            aria-label={`선택지 ${LETTERS[i]} 지우기`}
             onClick={() =>
               onChange(
                 options.filter((_, j) => j !== i),
@@ -281,8 +281,8 @@ function OptionsField({
         </div>
       ))}
       {options.length < hi && (
-        <button className="lv-btn is-small" style={{ justifySelf: 'start' }} onClick={() => onChange([...options, `Option ${LETTERS[options.length]}`])}>
-          + Option
+        <button className="lv-btn is-small" style={{ justifySelf: 'start' }} onClick={() => onChange([...options, `선택지 ${LETTERS[options.length]}`])}>
+          + 선택지
         </button>
       )}
     </div>
@@ -308,12 +308,12 @@ function CompareField({ deck, slide, onChange }: { deck: Deck; slide: Slide & { 
   const earlier = comparable(deck, slide)
   return (
     <label className="lv-field">
-      <span>Before and after</span>
+      <span>전후 비교</span>
       <select className="lv-input" value={slide.compare ?? ''} onChange={(e) => onChange(e.target.value || undefined)} disabled={!earlier.length}>
-        <option value="">{earlier.length ? 'No comparison' : 'Ask the same question earlier in the deck to compare'}</option>
+        <option value="">{earlier.length ? '비교 안 함' : '비교하려면 앞쪽 슬라이드에서 같은 질문을 먼저 하세요'}</option>
         {earlier.map((x) => (
           <option key={x.id} value={x.id}>
-            Compare with slide {deck.slides.indexOf(x) + 1}: {x.title.slice(0, 60)}
+            {deck.slides.indexOf(x) + 1}번 슬라이드와 비교: {x.title.slice(0, 60)}
           </option>
         ))}
       </select>
@@ -329,7 +329,7 @@ const numberOr = (v: string, d: number) => {
 function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChange: (s: Slide) => void }) {
   const title = (
     <label className="lv-field">
-      <span>{slide.kind === 'content' ? 'Title' : slide.kind === 'scale' && slide.mode === 'agree' ? 'The statement' : 'Question'}</span>
+      <span>{slide.kind === 'content' ? '제목' : slide.kind === 'scale' && slide.mode === 'agree' ? '문장' : '질문'}</span>
       <textarea className="lv-input" style={{ minHeight: 70 }} value={slide.title} maxLength={LIMITS.title} onChange={(e) => onChange({ ...slide, title: e.target.value })} />
     </label>
   )
@@ -343,14 +343,14 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
     case 'content':
       return (
         <>
-          {text('Eyebrow (optional)', slide.eyebrow ?? '', (v) => onChange({ ...slide, eyebrow: v }), 60)}
+          {text('머리글 (선택)', slide.eyebrow ?? '', (v) => onChange({ ...slide, eyebrow: v }), 60)}
           {title}
           <label className="lv-field">
-            <span>Body (optional)</span>
+            <span>본문 (선택)</span>
             <textarea className="lv-input" value={slide.body ?? ''} maxLength={LIMITS.body} onChange={(e) => onChange({ ...slide, body: e.target.value })} />
           </label>
           <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
-            When this is the first slide, the join code, the QR code and the names of everyone joining show on it.
+            이 슬라이드를 맨 앞에 두면 참여 코드와 QR 코드, 들어오는 사람들의 이름이 함께 보여요.
           </p>
         </>
       )
@@ -366,11 +366,11 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
             onChange={(options) => onChange({ ...slide, options, ...(slide.multi ? { multi: Math.min(slide.multi, options.length) } : {}) })}
           />
           <Segmented
-            label="People can pick"
+            label="고를 수 있는 개수"
             value={multi > 1 ? 'many' : 'one'}
             options={[
-              ['one', 'One'],
-              ['many', 'Several'],
+              ['one', '하나'],
+              ['many', '여러 개'],
             ]}
             onChange={(v) => {
               const { multi: _m, ...rest } = slide // eslint-disable-line @typescript-eslint/no-unused-vars
@@ -379,29 +379,29 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
           />
           {multi > 1 && (
             <label className="lv-field">
-              <span>Up to</span>
+              <span>최대</span>
               <select className="lv-input" value={multi} onChange={(e) => onChange({ ...slide, multi: Number(e.target.value) })}>
                 {slide.options.slice(1).map((_, i) => (
                   <option key={i} value={i + 2}>
-                    {i + 2} picks
+                    {i + 2}개까지
                   </option>
                 ))}
               </select>
             </label>
           )}
           <Segmented
-            label="Chart"
+            label="그래프"
             value={slide.chart ?? 'bars'}
             options={
               multi > 1
                 ? [
-                    ['bars', 'Bars'],
-                    ['columns', 'Columns'],
+                    ['bars', '가로 막대'],
+                    ['columns', '세로 막대'],
                   ]
                 : [
-                    ['bars', 'Bars'],
-                    ['columns', 'Columns'],
-                    ['donut', 'Donut'],
+                    ['bars', '가로 막대'],
+                    ['columns', '세로 막대'],
+                    ['donut', '도넛'],
                   ]
             }
             onChange={(v) => onChange({ ...slide, chart: v === 'bars' ? undefined : (v as PollChart) })}
@@ -409,7 +409,7 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
           <CompareField deck={deck} slide={slide} onChange={(compare) => onChange({ ...slide, compare })} />
           {slide.compare && slide.chart && (
             <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
-              A comparison always shows as bars, with a tick where each bar was before.
+              비교할 때는 늘 가로 막대로 보여 주고, 막대마다 이전 값 자리에 눈금을 남겨요.
             </p>
           )}
         </>
@@ -420,24 +420,24 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
         <>
           {title}
           <Segmented
-            label="People answer by"
+            label="응답 방식"
             value={slide.typed ? 'type' : 'pick'}
             options={[
-              ['pick', 'Picking an option'],
-              ['type', 'Typing it'],
+              ['pick', '선택지 고르기'],
+              ['type', '직접 입력하기'],
             ]}
             onChange={(v) => {
               const { typed: _t, ...rest } = slide // eslint-disable-line @typescript-eslint/no-unused-vars
               onChange(
                 v === 'type'
-                  ? { ...rest, options: [], correct: -1, typed: [slide.options[Math.max(0, slide.correct)] || 'Your answer'] }
-                  : { ...rest, options: ['Right', 'Wrong'], correct: 0 },
+                  ? { ...rest, options: [], correct: -1, typed: [slide.options[Math.max(0, slide.correct)] || '정답'] }
+                  : { ...rest, options: ['선택지 A', '선택지 B'], correct: 0 },
               )
             }}
           />
           {slide.typed ? (
             <div className="lv-field">
-              <span>Accepted answers · case, accents and one typo are forgiven</span>
+              <span>정답으로 인정할 답 · 대소문자 차이와 한 글자 오타는 봐줘요</span>
               {slide.typed.map((t, i) => (
                 <div key={i} className="lv-optrow">
                   <span className="lv-check is-on" style={{ display: 'grid', placeItems: 'center' }} aria-hidden>
@@ -447,13 +447,13 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
                     className="lv-input"
                     value={t}
                     maxLength={LIMITS.option}
-                    aria-label={`Accepted answer ${i + 1}`}
+                    aria-label={`인정할 답 ${i + 1}`}
                     onChange={(e) => onChange({ ...slide, typed: slide.typed!.map((x, j) => (j === i ? e.target.value : x)) })}
                   />
                   <button
                     className="lv-btn is-small is-quiet"
                     disabled={slide.typed!.length <= 1}
-                    aria-label={`Remove accepted answer ${i + 1}`}
+                    aria-label={`인정할 답 ${i + 1} 지우기`}
                     onClick={() => onChange({ ...slide, typed: slide.typed!.filter((_, j) => j !== i) })}
                   >
                     ×
@@ -462,7 +462,7 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
               ))}
               {slide.typed.length < 8 && (
                 <button className="lv-btn is-small" style={{ justifySelf: 'start' }} onClick={() => onChange({ ...slide, typed: [...slide.typed!, ''] })}>
-                  + Another spelling
+                  + 다른 표기 추가
                 </button>
               )}
             </div>
@@ -480,11 +480,11 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
             />
           )}
           <label className="lv-field">
-            <span>Seconds to answer</span>
+            <span>응답 시간</span>
             <select className="lv-input" value={slide.seconds} onChange={(e) => onChange({ ...slide, seconds: Number(e.target.value) })}>
               {[10, 15, 20, 30, 45, 60, 90].map((n) => (
                 <option key={n} value={n}>
-                  {n} s
+                  {n}초
                 </option>
               ))}
             </select>
@@ -499,8 +499,8 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
           <OptionsField options={slide.options} lo={LIMITS.listOptions[0]} hi={LIMITS.listOptions[1]} onChange={(options) => onChange({ ...slide, options })} />
           <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
             {slide.kind === 'rank'
-              ? 'Everyone puts these in order. The screen shows the room’s order: first place is worth the most.'
-              : `Everyone spends up to ${POINTS_BUDGET} points across these. The screen shows the totals.`}
+              ? '모두가 이 항목들의 순서를 정해요. 화면에는 전체 순위가 보이고, 1위로 고른 항목에 가장 높은 점수가 매겨져요.'
+              : `모두가 최대 ${POINTS_BUDGET}점을 이 항목들에 나눠 줘요. 화면에는 항목별 합계가 보여요.`}
           </p>
         </>
       )
@@ -509,7 +509,7 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
         <>
           {title}
           <Segmented
-            label="Words each person can send"
+            label="한 사람이 보낼 수 있는 단어 수"
             value={slide.entries}
             options={[
               [1, '1'],
@@ -525,17 +525,17 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
       return (
         <>
           <Segmented
-            label="Kind"
+            label="종류"
             value={agree ? 'agree' : 'rating'}
             options={[
-              ['rating', 'Rating'],
-              ['agree', 'Agree / disagree'],
+              ['rating', '점수'],
+              ['agree', '동의 / 반대'],
             ]}
             onChange={(v) =>
               onChange(
                 v === 'agree'
                   ? { ...slide, mode: 'agree', max: 5, minLabel: AGREE_LABELS[0], maxLabel: AGREE_LABELS[4], compare: undefined }
-                  : { ...slide, mode: undefined, minLabel: 'Not at all', maxLabel: 'Completely', compare: undefined },
+                  : { ...slide, mode: undefined, minLabel: '전혀 아니에요', maxLabel: '매우 그래요', compare: undefined },
               )
             }
           />
@@ -543,23 +543,23 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
           {!agree && (
             <>
               <Segmented
-                label="Scale"
+                label="범위"
                 value={slide.max}
                 options={[
-                  [5, '1 to 5'],
-                  [10, '1 to 10'],
+                  [5, '1~5점'],
+                  [10, '1~10점'],
                 ]}
                 onChange={(max) => onChange({ ...slide, max: max === 10 ? 10 : 5, compare: undefined })}
               />
               <div className="lv-split">
-                {text('Low end', slide.minLabel, (v) => onChange({ ...slide, minLabel: v }))}
-                {text('High end', slide.maxLabel, (v) => onChange({ ...slide, maxLabel: v }))}
+                {text('낮은 쪽 이름', slide.minLabel, (v) => onChange({ ...slide, minLabel: v }))}
+                {text('높은 쪽 이름', slide.maxLabel, (v) => onChange({ ...slide, maxLabel: v }))}
               </div>
             </>
           )}
           {agree && (
             <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
-              Five steps from strongly disagree to strongly agree, shown as one bar centred on neutral.
+              매우 반대부터 매우 동의까지 다섯 단계예요. 보통을 가운데에 둔 막대 하나로 보여 줘요.
             </p>
           )}
           <CompareField deck={deck} slide={slide} onChange={(compare) => onChange({ ...slide, compare })} />
@@ -572,23 +572,23 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
           {title}
           <div className="lv-split">
             <label className="lv-field">
-              <span>Lowest guess</span>
+              <span>가장 낮은 예측값</span>
               <input className="lv-input" inputMode="decimal" defaultValue={slide.min} onBlur={(e) => onChange({ ...slide, min: numberOr(e.target.value, slide.min) })} />
             </label>
             <label className="lv-field">
-              <span>Highest guess</span>
+              <span>가장 높은 예측값</span>
               <input className="lv-input" inputMode="decimal" defaultValue={slide.max} onBlur={(e) => onChange({ ...slide, max: numberOr(e.target.value, slide.max) })} />
             </label>
           </div>
           <div className="lv-split">
-            {text('Unit (optional)', slide.unit ?? '', (v) => onChange({ ...slide, unit: v || undefined }), 12)}
+            {text('단위 (선택)', slide.unit ?? '', (v) => onChange({ ...slide, unit: v || undefined }), 12)}
             <label className="lv-field">
-              <span>The truth (optional)</span>
+              <span>정답 (선택)</span>
               <input
                 className="lv-input"
                 inputMode="decimal"
                 defaultValue={slide.answer ?? ''}
-                placeholder="Shown at the reveal"
+                placeholder="공개할 때 보여요"
                 onBlur={(e) => {
                   const { answer: _a, ...rest } = slide // eslint-disable-line @typescript-eslint/no-unused-vars
                   onChange(e.target.value.trim() === '' ? rest : { ...slide, answer: numberOr(e.target.value, slide.answer ?? 0) })
@@ -597,7 +597,7 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
             </label>
           </div>
           <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
-            Guesses stay hidden until you reveal them, so nobody anchors on the room. The reveal shows the spread, the median, the truth, and the room’s surprisal in bits.
+            예측은 공개하기 전까지 숨겨 둬요. 그래서 다른 사람의 답에 휩쓸리지 않아요. 공개하면 예측이 퍼진 모양, 중앙값, 정답, 그리고 모두가 얼마나 놀랐는지(비트 단위)가 보여요.
           </p>
         </>
       )
@@ -606,22 +606,22 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
         <>
           {title}
           <div className="lv-split">
-            {text('Left (low x)', slide.xLow, (v) => onChange({ ...slide, xLow: v }))}
-            {text('Right (high x)', slide.xHigh, (v) => onChange({ ...slide, xHigh: v }))}
+            {text('왼쪽 (x 낮음)', slide.xLow, (v) => onChange({ ...slide, xLow: v }))}
+            {text('오른쪽 (x 높음)', slide.xHigh, (v) => onChange({ ...slide, xHigh: v }))}
           </div>
           <div className="lv-split">
-            {text('Bottom (low y)', slide.yLow, (v) => onChange({ ...slide, yLow: v }))}
-            {text('Top (high y)', slide.yHigh, (v) => onChange({ ...slide, yHigh: v }))}
+            {text('아래 (y 낮음)', slide.yLow, (v) => onChange({ ...slide, yLow: v }))}
+            {text('위 (y 높음)', slide.yHigh, (v) => onChange({ ...slide, yHigh: v }))}
           </div>
           <div className="lv-field">
-            <span>Quadrant names (optional)</span>
+            <span>네 칸 이름 (선택)</span>
             <div className="lv-split">
-              {(['Top left', 'Top right', 'Bottom left', 'Bottom right'] as const).map((l, i) => (
+              {(['왼쪽 위', '오른쪽 위', '왼쪽 아래', '오른쪽 아래'] as const).map((l, i) => (
                 <input
                   key={l}
                   className="lv-input"
                   placeholder={l}
-                  aria-label={`${l} quadrant`}
+                  aria-label={`${l} 칸 이름`}
                   value={slide.quadrants?.[i] ?? ''}
                   maxLength={LIMITS.label}
                   onChange={(e) => {
@@ -642,7 +642,7 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
         <>
           {title}
           <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
-            People can ask from their phone at any point in the session; this slide shows the questions, most votes first.
+            사람들은 모임 중 언제든 휴대폰으로 질문할 수 있어요. 이 슬라이드에는 공감을 많이 받은 질문부터 보여요.
           </p>
         </>
       )
@@ -652,7 +652,7 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
           {title}
           <label className="lv-row" style={{ gap: 10 }}>
             <input type="checkbox" checked={!!slide.final} onChange={(e) => onChange({ ...slide, final: e.target.checked || undefined })} />
-            <span>Show as a podium (the final leaderboard)</span>
+            <span>시상대로 보여 주기 (마지막 순위표)</span>
           </label>
         </>
       )
@@ -679,10 +679,10 @@ function sampleResults(slide: Slide): Results | undefined {
       correct: 17,
       total: 24,
       answers: [
-        { text: slide.typed[0] || 'Stockholm', count: 15, ok: true },
-        { text: 'Gothenburg', count: 4, ok: false },
-        { text: `${(slide.typed[0] || 'Stockholm').slice(0, -1)}`, count: 2, ok: true },
-        { text: 'Oslo', count: 3, ok: false },
+        { text: slide.typed[0] || '예루살렘', count: 15, ok: true },
+        { text: '베들레헴', count: 4, ok: false },
+        { text: `${(slide.typed[0] || '예루살렘').slice(0, -1)}`, count: 2, ok: true },
+        { text: '나사렛', count: 3, ok: false },
       ],
     }
   switch (slide.kind) {
@@ -747,17 +747,17 @@ function sampleResults(slide: Slide): Results | undefined {
         kind: 'words',
         total: 18,
         words: [
-          { text: 'attention', count: 9 },
-          { text: 'agents', count: 6 },
-          { text: 'loops', count: 4 },
-          { text: 'trust', count: 4 },
-          { text: 'boredom', count: 3 },
-          { text: 'guardrails', count: 2 },
-          { text: 'memory', count: 2 },
-          { text: 'Simone Weil', count: 1 },
-          { text: 'calendars', count: 1 },
-          { text: 'friction', count: 1 },
-          { text: 'taste', count: 1 },
+          { text: '감사', count: 9 },
+          { text: '은혜', count: 6 },
+          { text: '기도', count: 4 },
+          { text: '평안', count: 4 },
+          { text: '사랑', count: 3 },
+          { text: '찬양', count: 2 },
+          { text: '말씀', count: 2 },
+          { text: '소망', count: 1 },
+          { text: '가족', count: 1 },
+          { text: '쉼', count: 1 },
+          { text: '회복', count: 1 },
         ],
       }
     case 'open':
@@ -765,9 +765,9 @@ function sampleResults(slide: Slide): Results | undefined {
         kind: 'open',
         total: 3,
         entries: [
-          { id: 'a', text: 'To see how other people actually use this stuff day to day.', at: 3 },
-          { id: 'b', text: 'One working agent by the end of the month.', at: 2 },
-          { id: 'c', text: 'Mostly the company, honestly.', at: 1 },
+          { id: 'a', text: '다른 분들은 한 주를 어떻게 보내는지 듣고 싶어요.', at: 3 },
+          { id: 'b', text: '이번 달에는 매일 말씀을 한 장씩 읽고 싶어요.', at: 2 },
+          { id: 'c', text: '솔직히 함께 밥 먹는 시간이 제일 좋아요.', at: 1 },
         ],
       }
     case 'qa':
@@ -775,8 +775,8 @@ function sampleResults(slide: Slide): Results | undefined {
         kind: 'qa',
         total: 2,
         questions: [
-          { id: 'a', text: 'How do you stop an agent from emailing the wrong person?', votes: 7, answered: false, at: 1 },
-          { id: 'b', text: 'Which model do you use for what?', votes: 3, answered: false, at: 2 },
+          { id: 'a', text: '새벽기도는 몇 시에 시작하나요?', votes: 7, answered: false, at: 1 },
+          { id: 'b', text: '다음 소그룹 모임은 어디서 하나요?', votes: 3, answered: false, at: 2 },
         ],
       }
     case 'leaderboard':
@@ -784,11 +784,11 @@ function sampleResults(slide: Slide): Results | undefined {
         kind: 'board',
         total: 5,
         board: [
-          { name: 'Ana', score: 2740 },
-          { name: 'Ben', score: 2310 },
-          { name: 'Chiara', score: 1980 },
-          { name: 'Dev', score: 1200 },
-          { name: 'Eli', score: 640 },
+          { name: '하은', score: 2740 },
+          { name: '민준', score: 2310 },
+          { name: '서연', score: 1980 },
+          { name: '도윤', score: 1200 },
+          { name: '지우', score: 640 },
         ],
       }
     default:
@@ -817,23 +817,23 @@ function SettingsForm({ settings, shared, onChange }: { settings: DeckSettings; 
   }
   return (
     <>
-      <div className="lv-eyebrow">Session settings</div>
+      <div className="lv-eyebrow">모임 설정</div>
       <Toggle
-        label="Self-paced"
-        hint="Each phone moves through the slides on its own: a survey before a session, feedback after. No quizzes or leaderboards. The screen shows each slide’s results and how far people have got."
+        label="각자 진행"
+        hint="휴대폰마다 각자 슬라이드를 넘기며 답해요. 모임 전 설문이나 모임 후 소감 받기에 좋아요. 퀴즈와 순위표는 쓸 수 없어요. 화면에는 슬라이드마다 결과와 사람들이 어디까지 했는지가 보여요."
         on={!!settings.paced}
         onChange={(v) => set('paced', v)}
       />
       <Toggle
-        label="Word filter"
-        hint="Open answers, word-cloud words and questions that trip the swear and slur filter wait in the console until you approve them. Nothing rude reaches the shared screen by surprise."
+        label="단어 거르기"
+        hint="자유 답변, 단어 구름 단어, 질문 가운데 욕설·비하 표현 필터에 걸린 것은 진행자가 진행 화면에서 허락할 때까지 기다려요. 거친 말이 공유 화면에 갑자기 뜨지 않아요."
         on={!!settings.hold}
         onChange={(v) => set('hold', v)}
       />
       <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
         {shared
-          ? 'This deck is in the shared library: everyone with the admin key sees it.'
-          : 'This deck is saved in this browser only. Add the admin key on the library page to share it.'}
+          ? '이 슬라이드 모음은 공유 보관함에 있어요. 관리자 키가 있는 사람은 모두 볼 수 있어요.'
+          : '이 슬라이드 모음은 이 브라우저에만 저장돼 있어요. 함께 쓰려면 보관함 화면에서 관리자 키를 넣어 주세요.'}
       </p>
     </>
   )
@@ -854,11 +854,11 @@ function CommonFields({ slide, onChange }: { slide: Slide; onChange: (s: Slide) 
     <div className="lv-common">
       {canTimer && (
         <label className="lv-field">
-          <span>Timer · answers close when it runs out</span>
+          <span>타이머 · 시간이 다 되면 응답을 마감해요</span>
           <select className="lv-input" value={slide.timer ?? 0} onChange={(e) => onChange(Number(e.target.value) ? { ...slide, timer: Number(e.target.value) } : drop('timer'))}>
             {TIMERS.map((n) => (
               <option key={n} value={n}>
-                {n ? `${n} seconds` : 'No timer'}
+                {n ? `${n}초` : '타이머 없음'}
               </option>
             ))}
           </select>
@@ -866,7 +866,7 @@ function CommonFields({ slide, onChange }: { slide: Slide; onChange: (s: Slide) 
       )}
       {canImage && (
         <label className="lv-field">
-          <span>Image (optional) · an https link</span>
+          <span>이미지 (선택) · https 링크</span>
           <input
             className="lv-input"
             inputMode="url"
@@ -880,13 +880,13 @@ function CommonFields({ slide, onChange }: { slide: Slide; onChange: (s: Slide) 
         </label>
       )}
       <label className="lv-field">
-        <span>Notes for you · on the console, never on the shared screen or phones</span>
+        <span>진행자 메모 · 진행 화면에만 보이고, 공유 화면이나 휴대폰에는 안 보여요</span>
         <textarea
           className="lv-input"
           style={{ minHeight: 70 }}
           maxLength={LIMITS.notes}
           value={slide.notes ?? ''}
-          placeholder="The run-sheet line: what to say, who reads, when to move on"
+          placeholder="진행 순서 메모: 할 말, 읽을 사람, 넘어갈 때"
           onChange={(e) => onChange(e.target.value ? { ...slide, notes: e.target.value } : drop('notes'))}
         />
       </label>
@@ -905,8 +905,8 @@ function Preview({ deck, slide, index }: { deck: Deck; slide: Slide; index: numb
     return () => ro.disconnect()
   }, [])
   return (
-    <aside className="lv-preview" aria-label="Preview">
-      <div className="lv-eyebrow is-plain">Preview · sample answers</div>
+    <aside className="lv-preview" aria-label="미리 보기">
+      <div className="lv-eyebrow is-plain">미리 보기 · 예시 응답</div>
       <div ref={ref} className="lv-preview-frame" style={{ ['--lv-scale' as string]: scale }} aria-hidden>
         <Stage
           title={deck.title}
@@ -925,7 +925,7 @@ function Preview({ deck, slide, index }: { deck: Deck; slide: Slide; index: numb
         />
       </div>
       <p className="lv-muted" style={{ fontSize: 13, margin: 0 }}>
-        Present with ← → (or space). R shows results, V opens or closes voting, J shows the join code, F goes full screen.
+        ← → (또는 스페이스바)로 슬라이드를 넘겨요. R: 결과 공개 · V: 응답 받기/마감 · J: 참여 코드 · F: 전체 화면
       </p>
     </aside>
   )

@@ -163,7 +163,7 @@ describe('a session', () => {
     expect((await r.call('POST', 'op=answer', { code, pid: 'aaaaaaaa1', slide: 'p', answer: { choice: 0 } })).status).toBe(409)
     const ex = await r.call('GET', `op=export&code=${code}`, undefined, host)
     expect(ex.status).toBe(200)
-    expect(String(ex.body.csv).split('\n')[0]).toBe('slide,kind,question,participant,answer,at')
+    expect(String(ex.body.csv).split('\n')[0]).toBe('슬라이드,종류,질문,참여자,응답,시간')
   })
 })
 
@@ -318,7 +318,7 @@ describe('deck rules', () => {
       ],
     })!
     expect(d.slides[0].kind === 'poll' && d.slides[0].chart).toBeUndefined()
-    expect(d.slides[1].kind === 'scale' && [d.slides[1].max, d.slides[1].minLabel]).toEqual([5, 'Strongly disagree'])
+    expect(d.slides[1].kind === 'scale' && [d.slides[1].max, d.slides[1].minLabel]).toEqual([5, '전혀 아니에요'])
   })
 })
 
@@ -502,4 +502,7 @@ describe('the security review (23 Oct)', () => {
 test('the word filter: whole words, letter swaps only inside real words', () => {
   expect(['shit', 'Sh1t!', 'what the FUCK', 'jävla', 'porra'].map(isFlagged)).toEqual([true, true, true, true, true])
   expect(['P155', '1337', 'Scunthorpe', 'class assignment', 'Dick Fosbury'.slice(5)].map(isFlagged)).toEqual([false, false, false, false, false])
+  // 한국어판: 조사가 붙어도 걸리고, 욕이 아닌 낱말은 걸리지 않습니다.
+  expect(['병신아', '개새끼들', 'ㅅㅂ 진짜', '닥쳐'].map(isFlagged)).toEqual([true, true, true, true])
+  expect(['시발점', '불이 꺼져요', '은혜로운 예배', '위기가 닥쳐온다'].map(isFlagged)).toEqual([false, false, false, false])
 })

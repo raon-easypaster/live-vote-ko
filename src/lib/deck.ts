@@ -96,40 +96,40 @@ export const LIMITS = {
 } as const
 
 export const POINTS_BUDGET = 100
-export const AGREE_LABELS = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'] as const
+export const AGREE_LABELS = ['전혀 아니에요', '아니에요', '보통이에요', '그래요', '매우 그래요'] as const
 
 export const REACTIONS = ['👏', '🤯', '😂', '❤️', '🤔'] as const
 export type Reaction = (typeof REACTIONS)[number]
 
 export const KIND_LABEL: Record<SlideKind, string> = {
-  content: 'Content',
-  poll: 'Poll',
-  wordcloud: 'Word cloud',
-  open: 'Open text',
-  scale: 'Scale',
-  rank: 'Ranking',
-  points: '100 points',
-  number: 'Prediction',
-  grid: '2×2',
-  quiz: 'Quiz',
-  qa: 'Q&A',
-  leaderboard: 'Leaderboard',
+  content: '안내',
+  poll: '투표',
+  wordcloud: '단어 구름',
+  open: '자유 답변',
+  scale: '점수 매기기',
+  rank: '순위 정하기',
+  points: '100점 나누기',
+  number: '예측',
+  grid: '2×2 표',
+  quiz: '퀴즈',
+  qa: '질문',
+  leaderboard: '순위표',
 }
 
 /** One line per kind, for the editor's "add slide" menu. */
 export const KIND_HINT: Record<SlideKind, string> = {
-  content: 'A title and a line: the Announcement, the Reading, a break',
-  poll: 'Pick one, or several',
-  wordcloud: 'A word or two each; the room’s words, sized by count',
-  open: 'One line each, as a wall of notes',
-  scale: 'Rate 1–5 or 1–10, or agree / disagree',
-  rank: 'Put options in order; the room’s order',
-  points: 'Spend 100 points across options',
-  number: 'Guess a number, then reveal the truth',
-  grid: 'Place yourself on two axes',
-  quiz: 'Timed, one right answer, points for speed',
-  qa: 'Questions from the room, voted up',
-  leaderboard: 'Quiz scores so far, or the podium',
+  content: '제목과 한 줄: 광고, 성경 봉독, 쉬는 시간 안내',
+  poll: '하나 또는 여러 개를 골라요',
+  wordcloud: '한두 단어씩 적으면, 많이 나온 단어가 크게 보여요',
+  open: '한 줄씩 적으면 메모 벽처럼 모여요',
+  scale: '1–5점, 1–10점, 또는 찬성 / 반대',
+  rank: '보기를 순서대로 놓으면, 모두의 순위가 나와요',
+  points: '100점을 보기에 나눠 줘요',
+  number: '숫자를 맞혀 보고, 정답을 공개해요',
+  grid: '두 기준 위에 내 자리를 찍어요',
+  quiz: '제한 시간, 정답 하나, 빨리 맞히면 점수가 더 높아요',
+  qa: '모두가 묻고, 공감을 많이 받은 질문이 위로 가요',
+  leaderboard: '지금까지의 퀴즈 점수, 또는 시상대',
 }
 
 export const ANSWERABLE: ReadonlySet<SlideKind> = new Set(['poll', 'wordcloud', 'open', 'scale', 'rank', 'points', 'number', 'grid', 'quiz'])
@@ -276,9 +276,9 @@ function cleanSlideBody(raw: unknown): Slide | null {
       }
     }
     case 'qa':
-      return { id, kind: 'qa', title: title || 'Ask us anything' }
+      return { id, kind: 'qa', title: title || '무엇이든 물어보세요' }
     case 'leaderboard':
-      return { id, kind: 'leaderboard', title: title || 'Leaderboard', final: r.final === true || undefined }
+      return { id, kind: 'leaderboard', title: title || '순위표', final: r.final === true || undefined }
     default:
       return null
   }
@@ -310,7 +310,7 @@ export function cleanDeck(raw: unknown): Deck | null {
     ...(set.paced === true ? { paced: true } : {}),
     ...(set.hold === true ? { hold: true } : {}),
   }
-  const deck: Deck = { title: str(r.title, LIMITS.title) || 'Untitled session', slides, ...(Object.keys(settings).length ? { settings } : {}) }
+  const deck: Deck = { title: str(r.title, LIMITS.title) || '제목 없는 모임', slides, ...(Object.keys(settings).length ? { settings } : {}) }
   // A comparison must point at a valid earlier slide, or it is dropped.
   for (const s of slides)
     if ((s.kind === 'poll' || s.kind === 'scale') && s.compare && !comparable(deck, s).some((x) => x.id === s.compare)) delete s.compare
@@ -618,7 +618,7 @@ export function withinShare(values: number[], truth: number, span: number, toler
 }
 
 export function formatNumber(n: number, unit?: string): string {
-  const s = Math.abs(n) >= 1000 ? n.toLocaleString('en', { maximumFractionDigits: 1 }) : String(Math.round(n * 100) / 100)
+  const s = Math.abs(n) >= 1000 ? n.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) : String(Math.round(n * 100) / 100)
   return unit ? `${s} ${unit}` : s
 }
 
@@ -641,8 +641,10 @@ export function normalise(t: string): string {
   return t
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    // Hangul is put back together (NFD splits every syllable into letters) and kept, so Korean typed answers match.
+    .normalize('NFC')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^a-z0-9\uac00-\ud7a3\u3131-\u318e]+/g, ' ')
     .trim()
 }
 
@@ -712,7 +714,8 @@ export function scores(deck: Deck, timers: Record<string, number>, rows: Respons
 
 /**
  * A short word filter for the screen, not a censor: English, Swedish and Portuguese swears and slurs, matched as
- * whole words after folding accents and common letter swaps (0→o, 1→i, 3→e, 4→a, 5→s, @→a, $→s).
+ * whole words after folding accents and common letter swaps (0→o, 1→i, 3→e, 4→a, 5→s, @→a, $→s). Korean ones are
+ * below (KO_FLAGGED), matched inside words.
  */
 const FLAGGED = new Set(
   (
@@ -730,7 +733,28 @@ export function isFlagged(text: string): boolean {
     .toLowerCase()
     .split(/[^a-z0-9@$\u00c0-\u024f]+/)
     .map((w) => normalise(fold(w)))
-    .some((w) => FLAGGED.has(w))
+    .some((w) => FLAGGED.has(w)) || koreanFlagged(text)
+}
+
+/**
+ * Korean swears and slurs. Korean glues particles onto words ("병신아", "개새끼들"), so these are matched inside each run
+ * of Hangul, not as whole words. `KO_SAFE` words contain a flagged string but are ordinary words ("시발점", the starting
+ * point) and are taken out first. `KO_WHOLE` are everyday words too ("불이 꺼져요"), so they count only on their own.
+ */
+const KO_FLAGGED = [
+  '씨발', '씨팔', '시발', '시팔', '썅', 'ㅅㅂ', 'ㅆㅂ', 'ㅂㅅ', 'ㅄ', '병신', '븅신', '빙신',
+  '개새끼', '개새기', '개색기', '개색히', '새끼야', '좆', '존나', '미친놈', '미친년', '미친새끼', '지랄', '염병',
+]
+const KO_SAFE = ['시발점', '시발역', '시발택시']
+const KO_WHOLE = ['꺼져', '꺼져라', '닥쳐', '닥쳐라', '닥치라']
+function koreanFlagged(text: string): boolean {
+  const runs = text.normalize('NFC').match(/[\uac00-\ud7a3\u3131-\u318e]+/g) ?? []
+  return runs.some((run) => {
+    if (KO_WHOLE.includes(run)) return true
+    let r = run
+    for (const safe of KO_SAFE) r = r.split(safe).join(' ')
+    return KO_FLAGGED.some((w) => r.includes(w))
+  })
 }
 
 /** What the host has to approve or hide on this slide: flagged entries not yet approved or hidden. */
@@ -804,96 +828,96 @@ export type MeState = { score: number; rank: number | null; of: number; streak: 
 export const TEMPLATES: { id: string; name: string; blurb: string; deck: () => Deck }[] = [
   {
     id: 'community-meet',
-    name: 'Community meet',
-    blurb: 'The full arc: join, intention, a temperature check, Q&A, what surprised people, a goodbye.',
+    name: '구역·목장 모임',
+    blurb: '시작 인사, 감사 나눔, 말씀 묵상 점검, 질문, 오늘의 한 단어, 마침 인사까지 한 번에 진행해요.',
     deck: () => ({
-      title: 'Community meet',
+      title: '구역·목장 모임',
       slides: [
-        { id: uid(), kind: 'content', eyebrow: 'Welcome', title: 'Phones face down. Except for this.', body: 'Join on your phone with the code in the corner.' },
-        { id: uid(), kind: 'open', title: 'Why are you here today, and what do you want to leave with?' },
-        { id: uid(), kind: 'scale', title: 'How much did you build with AI this month?', max: 5, minLabel: 'Not at all', maxLabel: 'Every day' },
-        { id: uid(), kind: 'qa', title: 'Questions for the room' },
-        { id: uid(), kind: 'wordcloud', title: 'What surprised you?', entries: 3 },
-        { id: uid(), kind: 'content', eyebrow: 'Thank you', title: 'That’s all for today.' },
+        { id: uid(), kind: 'content', eyebrow: '환영해요', title: '반가워요! 휴대폰을 잠깐 꺼내 주세요.', body: '화면 구석에 있는 참여 코드로 휴대폰에서 들어오세요.' },
+        { id: uid(), kind: 'open', title: '이번 주 감사한 일 한 가지를 적어 주세요' },
+        { id: uid(), kind: 'scale', title: '이번 주 말씀 묵상은 얼마나 하셨어요?', max: 5, minLabel: '못 했어요', maxLabel: '매일 했어요' },
+        { id: uid(), kind: 'qa', title: '함께 나누고 싶은 질문' },
+        { id: uid(), kind: 'wordcloud', title: '오늘 모임을 한 단어로 말하면?', entries: 3 },
+        { id: uid(), kind: 'content', eyebrow: '감사합니다', title: '오늘 모임은 여기까지예요. 한 주 평안히 지내세요.' },
       ],
     }),
   },
   {
     id: 'webinar',
-    name: 'Webinar',
-    blurb: 'A warm-up poll, a claim before and after the talk, Q&A throughout, what surprised people.',
+    name: '주일 예배 나눔',
+    blurb: '마음 열기 투표, 설교 전과 후에 같은 질문, 말씀에 대한 질문, 마음에 남은 단어를 모아요.',
     deck: () => {
       const before = uid()
-      const claim = 'AI will make most of us less curious.'
+      const claim = '나는 이번 주에 누군가를 먼저 섬길 수 있어요.'
       return {
-        title: 'Webinar',
+        title: '주일 예배 나눔',
         slides: [
-          { id: uid(), kind: 'content', eyebrow: 'Live', title: 'We start in a minute.', body: 'Join on your phone with the code in the corner.' },
-          { id: uid(), kind: 'poll', title: 'Where are you with AI right now?', options: ['Sceptical', 'Curious', 'Using it daily', 'Building with it'] },
+          { id: uid(), kind: 'content', eyebrow: '곧 시작해요', title: '잠시 후에 시작해요.', body: '화면 구석에 있는 참여 코드로 휴대폰에서 들어오세요.' },
+          { id: uid(), kind: 'poll', title: '오늘 마음은 어떠세요?', options: ['조금 지쳤어요', '궁금해요', '평안해요', '기대돼요'] },
           { id: before, kind: 'scale', mode: 'agree', title: claim, max: 5, minLabel: AGREE_LABELS[0], maxLabel: AGREE_LABELS[4] },
-          { id: uid(), kind: 'qa', title: 'Your questions' },
-          { id: uid(), kind: 'scale', mode: 'agree', title: `After the talk: ${claim}`, max: 5, minLabel: AGREE_LABELS[0], maxLabel: AGREE_LABELS[4], compare: before },
-          { id: uid(), kind: 'wordcloud', title: 'What surprised you?', entries: 3 },
-          { id: uid(), kind: 'content', eyebrow: 'Thank you', title: 'That’s all for today.' },
+          { id: uid(), kind: 'qa', title: '말씀에 대한 질문' },
+          { id: uid(), kind: 'scale', mode: 'agree', title: `설교를 듣고 나서: ${claim}`, max: 5, minLabel: AGREE_LABELS[0], maxLabel: AGREE_LABELS[4], compare: before },
+          { id: uid(), kind: 'wordcloud', title: '오늘 말씀에서 마음에 남은 단어는?', entries: 3 },
+          { id: uid(), kind: 'content', eyebrow: '감사합니다', title: '오늘 나눔은 여기까지예요.' },
         ],
       }
     },
   },
   {
     id: 'workshop',
-    name: 'Build session',
-    blurb: 'Map the room on a 2×2, a prediction with a reveal, spend 100 points, rank what to build next.',
+    name: '교사 모임',
+    blurb: '2×2 표로 우리 자리 보기, 숫자 예측과 정답 공개, 100점 나누기, 먼저 할 일 순위 정하기.',
     deck: () => ({
-      title: 'Build session',
+      title: '교사 모임',
       slides: [
-        { id: uid(), kind: 'content', eyebrow: 'Build session', title: 'Show before you tell.', body: 'Join on your phone with the code in the corner.' },
-        { id: uid(), kind: 'grid', title: 'Where are you?', xLow: 'Never use AI', xHigh: 'Use it daily', yLow: 'Don’t trust it', yHigh: 'Trust it', quadrants: ['Trusting, not using', 'All in', 'Out', 'Using, not trusting'] },
-        { id: uid(), kind: 'number', title: 'How many hours a week does my agent save me?', min: 0, max: 40, unit: 'h', answer: 6 },
-        { id: uid(), kind: 'poll', title: 'What have you already built?', options: ['A custom GPT or project', 'An automation (Zapier, Make…)', 'A script with an API', 'An agent with tools', 'Nothing yet'], multi: 5 },
-        { id: uid(), kind: 'points', title: 'Spend 100 points: what should next month’s session cover?', options: ['Memory', 'Tools and MCP', 'Evals', 'Cost and limits', 'Safety and permissions'] },
-        { id: uid(), kind: 'rank', title: 'Rank what you’d build first', options: ['Inbox triage', 'Meeting notes', 'Research digest', 'Personal CRM'] },
-        { id: uid(), kind: 'scale', title: 'How useful was today?', max: 10, minLabel: 'Not at all', maxLabel: 'Very' },
-        { id: uid(), kind: 'wordcloud', title: 'What surprised you?', entries: 3 },
+        { id: uid(), kind: 'content', eyebrow: '교사 모임', title: '함께 준비하면 더 즐거워요.', body: '화면 구석에 있는 참여 코드로 휴대폰에서 들어오세요.' },
+        { id: uid(), kind: 'grid', title: '나는 어디쯤일까요?', xLow: '준비 시간이 적어요', xHigh: '준비 시간이 넉넉해요', yLow: '자신 없어요', yHigh: '자신 있어요', quadrants: ['시간은 없어도 자신 있어요', '든든해요', '도움이 필요해요', '시간은 있지만 자신 없어요'] },
+        { id: uid(), kind: 'number', title: '교사 한 사람이 공과 준비에 한 주 몇 시간을 쓸까요?', min: 0, max: 10, unit: '시간', answer: 2, notes: '정답 2시간은 예시예요. 우리 교회의 실제 숫자로 바꿔 주세요.' },
+        { id: uid(), kind: 'poll', title: '해 본 것을 모두 골라 주세요', options: ['공과 영상 보여 주기', '찬양과 율동', '성경 암송 게임', '심방이나 안부 전화', '아직 없어요'], multi: 5 },
+        { id: uid(), kind: 'points', title: '100점을 나눠 주세요: 다음 교사 모임에서 무엇을 다룰까요?', options: ['공과 준비', '찬양과 율동', '아이들 마음 돌보기', '부모님과 소통', '새친구 정착'] },
+        { id: uid(), kind: 'rank', title: '먼저 하고 싶은 것부터 순서대로 놓아 주세요', options: ['여름성경학교 준비', '반별 심방', '교사 기도회', '달란트 잔치'] },
+        { id: uid(), kind: 'scale', title: '오늘 모임은 얼마나 도움이 되셨어요?', max: 10, minLabel: '별로였어요', maxLabel: '아주 많이요' },
+        { id: uid(), kind: 'wordcloud', title: '오늘 새롭게 알게 된 것은?', entries: 3 },
       ],
     }),
   },
   {
     id: 'book-club',
-    name: 'Book club',
-    blurb: 'Rate the book, the line that stayed, agree or disagree with its claim, what surprised people.',
+    name: '성경 공부',
+    blurb: '말씀 읽기, 얼마나 와닿았는지, 마음에 남은 구절, 찬성/반대, 질문, 오늘의 한 단어.',
     deck: () => ({
-      title: 'Book club',
+      title: '성경 공부',
       slides: [
-        { id: uid(), kind: 'content', eyebrow: 'The Reading', title: '“Attention is the rarest and purest form of generosity.”', body: 'Simone Weil' },
-        { id: uid(), kind: 'scale', title: 'How much did the book move you?', max: 10, minLabel: 'Not at all', maxLabel: 'Changed my mind' },
-        { id: uid(), kind: 'open', title: 'One line from the book that stayed with you' },
-        { id: uid(), kind: 'scale', mode: 'agree', title: 'Machines will never understand us the way we understand each other.', max: 5, minLabel: AGREE_LABELS[0], maxLabel: AGREE_LABELS[4] },
-        { id: uid(), kind: 'qa', title: 'Questions for the room' },
-        { id: uid(), kind: 'wordcloud', title: 'What surprised you?', entries: 3 },
+        { id: uid(), kind: 'content', eyebrow: '오늘 읽을 말씀', title: '함께 말씀을 읽어요.', body: '오늘 본문을 여기에 적어 주세요.' },
+        { id: uid(), kind: 'scale', title: '오늘 말씀이 마음에 얼마나 와닿았나요?', max: 10, minLabel: '별로요', maxLabel: '많이 와닿았어요' },
+        { id: uid(), kind: 'open', title: '마음에 남은 한 구절을 적어 주세요' },
+        { id: uid(), kind: 'scale', mode: 'agree', title: '말씀대로 사는 것은 혼자보다 함께할 때 더 쉬워요.', max: 5, minLabel: AGREE_LABELS[0], maxLabel: AGREE_LABELS[4] },
+        { id: uid(), kind: 'qa', title: '함께 나누고 싶은 질문' },
+        { id: uid(), kind: 'wordcloud', title: '오늘 말씀을 한 단어로 말하면?', entries: 3 },
       ],
     }),
   },
   {
     id: 'quiz',
-    name: 'Quiz round',
-    blurb: 'Three timed questions, points for speed, a podium at the end.',
+    name: '성경 퀴즈',
+    blurb: '제한 시간이 있는 문제 세 개, 빨리 맞힐수록 높은 점수, 마지막에 시상대.',
     deck: () => ({
-      title: 'Quiz round',
+      title: '성경 퀴즈',
       slides: [
-        { id: uid(), kind: 'content', eyebrow: 'Quiz', title: 'Fast and right wins.', body: 'Up to 1000 points a question. Speed counts.' },
-        { id: uid(), kind: 'quiz', title: 'How much information is in one fair coin flip?', options: ['Half a bit', 'One bit', 'Two bits', 'It depends on the coin'], correct: 1, seconds: 20 },
-        { id: uid(), kind: 'quiz', title: 'An AI agent is a model plus…', options: ['A bigger model', 'Tools and a loop', 'A chat window', 'More data'], correct: 1, seconds: 20 },
-        { id: uid(), kind: 'leaderboard', title: 'Halfway' },
-        { id: uid(), kind: 'quiz', title: 'Who wrote “My experience is what I agree to attend to”?', options: ['William James', 'Simone Weil', 'Herbert Simon', 'Daniel Kahneman'], correct: 0, seconds: 20 },
-        { id: uid(), kind: 'leaderboard', title: 'The podium', final: true },
+        { id: uid(), kind: 'content', eyebrow: '퀴즈', title: '빨리, 정확하게!', body: '한 문제에 최대 1000점이에요. 빨리 맞힐수록 점수가 높아요.' },
+        { id: uid(), kind: 'quiz', title: '예수님이 태어나신 마을은 어디일까요?', options: ['나사렛', '베들레헴', '예루살렘', '가버나움'], correct: 1, seconds: 20 },
+        { id: uid(), kind: 'quiz', title: '다윗이 골리앗과 싸울 때 쓴 것은?', options: ['칼', '물매와 돌', '활과 화살', '창'], correct: 1, seconds: 20 },
+        { id: uid(), kind: 'leaderboard', title: '중간 순위' },
+        { id: uid(), kind: 'quiz', title: '예수님을 세 번 모른다고 한 제자는?', options: ['베드로', '요한', '도마', '안드레'], correct: 0, seconds: 20 },
+        { id: uid(), kind: 'leaderboard', title: '최종 순위', final: true },
       ],
     }),
   },
   {
     id: 'blank',
-    name: 'Blank',
-    blurb: 'One poll to start from.',
-    deck: () => ({ title: 'Untitled session', slides: [{ id: uid(), kind: 'poll', title: 'Your question', options: ['Option A', 'Option B'] }] }),
+    name: '빈 슬라이드 모음',
+    blurb: '투표 하나로 시작해요.',
+    deck: () => ({ title: '제목 없는 모임', slides: [{ id: uid(), kind: 'poll', title: '질문을 적어 주세요', options: ['보기 1', '보기 2'] }] }),
   },
 ]
 
@@ -902,29 +926,29 @@ export function blankSlide(kind: SlideKind): Slide {
   const id = uid()
   switch (kind) {
     case 'content':
-      return { id, kind, title: 'A title', body: '' }
+      return { id, kind, title: '제목', body: '' }
     case 'poll':
-      return { id, kind, title: 'Your question', options: ['Option A', 'Option B', 'Option C'] }
+      return { id, kind, title: '질문을 적어 주세요', options: ['보기 1', '보기 2', '보기 3'] }
     case 'wordcloud':
-      return { id, kind, title: 'In one word…', entries: 3 }
+      return { id, kind, title: '한 단어로 말하면…', entries: 3 }
     case 'open':
-      return { id, kind, title: 'Tell us in one line' }
+      return { id, kind, title: '한 줄로 적어 주세요' }
     case 'scale':
-      return { id, kind, title: 'How much do you agree?', max: 5, minLabel: 'Not at all', maxLabel: 'Completely' }
+      return { id, kind, title: '얼마나 그렇다고 생각하세요?', max: 5, minLabel: '전혀 아니에요', maxLabel: '정말 그래요' }
     case 'rank':
-      return { id, kind, title: 'Put these in order', options: ['First thing', 'Second thing', 'Third thing'] }
+      return { id, kind, title: '순서대로 놓아 주세요', options: ['첫째', '둘째', '셋째'] }
     case 'points':
-      return { id, kind, title: 'Spend 100 points', options: ['Option A', 'Option B', 'Option C'] }
+      return { id, kind, title: '100점을 나눠 주세요', options: ['보기 1', '보기 2', '보기 3'] }
     case 'number':
-      return { id, kind, title: 'Guess the number', min: 0, max: 100 }
+      return { id, kind, title: '숫자를 맞혀 보세요', min: 0, max: 100 }
     case 'grid':
-      return { id, kind, title: 'Where are you?', xLow: 'Low', xHigh: 'High', yLow: 'Low', yHigh: 'High' }
+      return { id, kind, title: '나는 어디쯤일까요?', xLow: '낮음', xHigh: '높음', yLow: '낮음', yHigh: '높음' }
     case 'quiz':
-      return { id, kind, title: 'Your question', options: ['Right', 'Wrong', 'Also wrong', 'Nope'], correct: 0, seconds: 20 }
+      return { id, kind, title: '질문을 적어 주세요', options: ['정답', '오답', '오답', '오답'], correct: 0, seconds: 20 }
     case 'qa':
-      return { id, kind, title: 'Ask us anything' }
+      return { id, kind, title: '무엇이든 물어보세요' }
     case 'leaderboard':
-      return { id, kind, title: 'Leaderboard' }
+      return { id, kind, title: '순위표' }
   }
 }
 
@@ -937,7 +961,7 @@ export function answerText(s: Slide, v: Answer): string {
   if ('points' in v) return v.points.map((p, i) => (p ? `${opts[i] ?? ''}: ${p}` : '')).filter(Boolean).join(' / ')
   if ('value' in v) return s.kind === 'scale' && s.mode === 'agree' ? AGREE_LABELS[v.value - 1] : String(v.value)
   if ('number' in v) return String(v.number)
-  if ('x' in v) return `x ${v.x}, y ${v.y}`
+  if ('x' in v) return `가로 ${v.x}, 세로 ${v.y}`
   if ('words' in v) return v.words.join(' / ')
   if ('text' in v) return v.text
   return ''
@@ -946,12 +970,12 @@ export function answerText(s: Slide, v: Answer): string {
 export function toCsv(deck: Deck, rows: ResponseRow[], names: Map<string, string>): string {
   const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
   const byId = new Map(deck.slides.map((s, i) => [s.id, { s, i }]))
-  const lines = ['slide,kind,question,participant,answer,at']
+  const lines = ['슬라이드,종류,질문,참여자,응답,시간']
   for (const r of [...rows].sort((a, b) => (byId.get(a.slide_id)?.i ?? 0) - (byId.get(b.slide_id)?.i ?? 0) || a.at - b.at)) {
     const hit = byId.get(r.slide_id)
     if (!hit) continue
     const { s, i } = hit
-    lines.push([String(i + 1), s.kind, s.title, names.get(r.participant_id) ?? '', answerText(s, r.value), new Date(r.at).toISOString()].map(esc).join(','))
+    lines.push([String(i + 1), KIND_LABEL[s.kind], s.title, names.get(r.participant_id) ?? '', answerText(s, r.value), new Date(r.at).toISOString()].map(esc).join(','))
   }
   return lines.join('\n') + '\n'
 }

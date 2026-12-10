@@ -48,7 +48,7 @@ function useTheme() {
 function adoptHandover(code: string | null) {
   const k = new URLSearchParams(location.hash.slice(1)).get('k')
   if (!code || !k || !/^[0-9a-f]{48}$/.test(k)) return
-  if (!hostings().some((h) => h.code === code)) rememberHosting({ code, token: k, title: 'Live session', at: Date.now() })
+  if (!hostings().some((h) => h.code === code)) rememberHosting({ code, token: k, title: '진행 중인 모임', at: Date.now() })
   history.replaceState(null, '', location.pathname + location.search)
 }
 
@@ -56,9 +56,9 @@ function NoKey({ code, go }: { code: string; go: (s: string) => void }) {
   return (
     <div className="lv lv-host">
       <div className="lv-library">
-        <div className="lv-error">This browser does not hold the host key for {code}. Present from the browser that started the session, or scan the console QR code from it.</div>
+        <div className="lv-error">이 브라우저에는 이 모임(참여 코드 {code})의 진행자 키가 없어요. 모임을 시작한 브라우저에서 발표하거나, 그 브라우저의 진행 화면에 있는 QR 코드를 휴대폰으로 찍어 주세요.</div>
         <button className="lv-btn" style={{ justifySelf: 'start' }} onClick={() => go('')}>
-          Back to the library
+          보관함으로 돌아가기
         </button>
       </div>
     </div>
@@ -72,8 +72,8 @@ export function Host() {
   const library = useLibrary()
   const [notice, setNotice] = useState('')
   const themeBtn = (
-    <button className="lv-btn is-quiet is-small" onClick={theme.toggle} aria-label="Switch light and dark">
-      {theme.theme === 'dark' ? 'Light' : 'Dark'}
+    <button className="lv-btn is-quiet is-small" onClick={theme.toggle} aria-label="밝은 화면과 어두운 화면 바꾸기">
+      {theme.theme === 'dark' ? '밝게' : '어둡게'}
     </button>
   )
 
@@ -115,7 +115,7 @@ export function Host() {
       <header className="lv-hostbar">
         <div className="lv-brand">
           <BrandMark />
-          <span>{BRAND.name} · Host</span>
+          <span>{BRAND.name} · 진행자</span>
         </div>
         <div className="lv-hostbar-actions">
           <ImportButton onDeck={create} onError={setNotice} />
@@ -127,16 +127,16 @@ export function Host() {
           <div className="lv-error lv-notice" role="alert">
             {notice}
             <button className="lv-btn is-small is-quiet" onClick={() => setNotice('')}>
-              Dismiss
+              닫기
             </button>
           </div>
         )}
         <div style={{ display: 'grid', gap: 12 }}>
-          <div className="lv-eyebrow">Polls, word clouds, quizzes and Q&amp;A for live sessions</div>
-          <h1 className="lv-title">Make the room talk back.</h1>
+          <div className="lv-eyebrow">투표 · 단어 구름 · 퀴즈 · 질문을 모임에서 함께</div>
+          <h1 className="lv-title">모두의 목소리를 화면에 모아요.</h1>
           <p className="lv-serif lv-muted" style={{ margin: 0, fontSize: 17, maxWidth: '60ch', lineHeight: 1.5 }}>
-            Build a deck, go live, share the presenter. People join on their phone at {joinHost()} with the code in the corner. Run it from the console on a second screen or your
-            phone.
+            슬라이드 모음을 만들고 [시작하기]를 누른 뒤 발표 화면을 띄우세요. 사람들은 휴대폰으로 {joinHost()} 주소에 들어가 화면 구석의 참여 코드를 넣으면 돼요. 진행은
+            두 번째 화면이나 휴대폰에 띄운 진행 화면에서 하면 돼요.
           </p>
         </div>
 
@@ -144,12 +144,12 @@ export function Host() {
 
         <section className="lv-section">
           <div className="lv-sectionhead">
-            <div className="lv-eyebrow">Decks</div>
+            <div className="lv-eyebrow">슬라이드 모음</div>
             <LibraryStatus library={library} />
           </div>
           {library.decks.length === 0 ? (
             <p className="lv-muted" style={{ margin: 0 }}>
-              None yet. Start from a template below.
+              아직 없어요. 아래 견본으로 시작해 보세요.
             </p>
           ) : (
             <div className="lv-grid">
@@ -158,7 +158,7 @@ export function Host() {
                   key={d.id}
                   saved={d}
                   onOpen={() => route.go(`?deck=${d.id}`)}
-                  onDuplicate={() => create(structuredClone({ ...d.deck, title: `${d.deck.title} (copy)` }))}
+                  onDuplicate={() => create(structuredClone({ ...d.deck, title: `${d.deck.title} (사본)` }))}
                   onDelete={() => library.remove(d.id)}
                 />
               ))}
@@ -168,11 +168,11 @@ export function Host() {
 
         <section className="lv-section">
           <div className="lv-sectionhead">
-            <div className="lv-eyebrow">Start from a template</div>
+            <div className="lv-eyebrow">견본으로 시작하기</div>
           </div>
           <div className="lv-grid">
             {TEMPLATES.map((t) => (
-              <Tile key={t.id} meta={slideCount(t.deck().slides.length)} title={t.name} go="Use template" onGo={() => create(t.deck())}>
+              <Tile key={t.id} meta={slideCount(t.deck().slides.length)} title={t.name} go="견본 쓰기" onGo={() => create(t.deck())}>
                 <p>{t.blurb}</p>
               </Tile>
             ))}
@@ -183,7 +183,7 @@ export function Host() {
   )
 }
 
-const slideCount = (n: number) => `${n} ${n === 1 ? 'slide' : 'slides'}`
+const slideCount = (n: number) => `슬라이드 ${n}장`
 
 /**
  * One card for sessions, decks and templates. The whole card is its main action (the go button's ::after covers it);
@@ -239,10 +239,10 @@ function Sessions({ go }: { go: (s: string) => void }) {
   return (
     <section className="lv-section">
       <div className="lv-sectionhead">
-        <div className="lv-eyebrow">Your sessions</div>
+        <div className="lv-eyebrow">내 모임</div>
         {sessions.length > ROW && (
           <button className="lv-btn is-small is-quiet" onClick={() => setAll(!all)}>
-            {all ? 'Show fewer' : `Show all ${sessions.length}`}
+            {all ? '줄여 보기' : `모두 보기 (${sessions.length}개)`}
           </button>
         )}
       </div>
@@ -250,11 +250,11 @@ function Sessions({ go }: { go: (s: string) => void }) {
         {(all ? sessions : sessions.slice(0, ROW)).map((h) => (
           <Tile
             key={h.code}
-            meta={new Date(h.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+            meta={new Date(h.at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
             title={h.title}
-            go="Present"
+            go="발표하기"
             onGo={() => go(`?code=${h.code}`)}
-            more={<button onClick={() => go(`?report=${h.code}`)}>Report</button>}
+            more={<button onClick={() => go(`?report=${h.code}`)}>결과 보고서</button>}
           >
             <span className="lv-tile-code">{h.code}</span>
           </Tile>
@@ -275,17 +275,17 @@ function DeckTile({ saved, onOpen, onDuplicate, onDelete }: { saved: Saved; onOp
   }, [asking])
   const { deck } = saved
   const kinds = deck.slides.map((s) => KIND_LABEL[s.kind]).join(' · ')
-  const chips = [deck.settings?.paced && 'Self-paced', deck.settings?.hold && 'Word filter'].filter(Boolean)
+  const chips = [deck.settings?.paced && '각자 진행', deck.settings?.hold && '단어 거르기'].filter(Boolean)
   return (
     <Tile
-      meta={[slideCount(deck.slides.length), new Date(saved.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), saved.by].filter(Boolean).join(' · ')}
+      meta={[slideCount(deck.slides.length), new Date(saved.updated).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }), saved.by].filter(Boolean).join(' · ')}
       title={deck.title}
-      go="Open"
+      go="열기"
       onGo={onOpen}
       more={
         <>
-          <button onClick={onDuplicate}>Duplicate</button>
-          <button onClick={() => setAsking(true)}>Delete</button>
+          <button onClick={onDuplicate}>복제</button>
+          <button onClick={() => setAsking(true)}>삭제</button>
         </>
       }
       foot={
@@ -293,10 +293,10 @@ function DeckTile({ saved, onOpen, onDuplicate, onDelete }: { saved: Saved; onOp
           // The confirm sits on the left, away from where Delete was, so a double click lands on Keep.
           <div className="lv-tile-more lv-tile-ask">
             <button className="is-strong" onClick={onDelete}>
-              Delete for good
+              완전히 삭제
             </button>
             <button autoFocus onClick={() => setAsking(false)}>
-              Keep
+              남겨 두기
             </button>
           </div>
         ) : undefined
@@ -326,11 +326,11 @@ function LibraryStatus({ library }: { library: ReturnType<typeof useLibrary> }) 
     return (
       <div className="lv-libstatus">
         <span className="lv-dot is-on" aria-hidden />
-        Shared library · saving as
+        공유 보관함 · 저장하는 사람
         <input
           className="lv-input"
-          placeholder="Your name"
-          aria-label="Your name, shown on decks you save"
+          placeholder="내 이름"
+          aria-label="내 이름 (내가 저장한 슬라이드 모음에 표시돼요)"
           value={name}
           onChange={(e) => {
             setName(e.target.value)
@@ -339,14 +339,14 @@ function LibraryStatus({ library }: { library: ReturnType<typeof useLibrary> }) 
         />
       </div>
     )
-  if (library.status === 'loading') return <div className="lv-libstatus">Connecting…</div>
-  if (library.status === 'local') return <div className="lv-libstatus">This browser only · the shared library is not reachable</div>
+  if (library.status === 'loading') return <div className="lv-libstatus">연결하는 중…</div>
+  if (library.status === 'local') return <div className="lv-libstatus">이 브라우저에만 저장 · 공유 보관함에 연결할 수 없어요</div>
   if (!open)
     return (
       <div className="lv-libstatus">
-        This browser only
+        이 브라우저에만 저장
         <button className="lv-btn is-small" onClick={() => setOpen(true)}>
-          Connect shared library
+          공유 보관함 연결
         </button>
       </div>
     )
@@ -360,10 +360,10 @@ function LibraryStatus({ library }: { library: ReturnType<typeof useLibrary> }) 
         library.setKey(key.trim())
       }}
     >
-      {tried && <span className="lv-libstatus-error">That key did not work.</span>}
-      <input className="lv-input" type="password" placeholder="Admin key" aria-label="Admin key" autoFocus value={key} onChange={(e) => setKey(e.target.value)} />
+      {tried && <span className="lv-libstatus-error">관리자 키가 맞지 않아요.</span>}
+      <input className="lv-input" type="password" placeholder="관리자 키" aria-label="관리자 키" autoFocus value={key} onChange={(e) => setKey(e.target.value)} />
       <button className="lv-btn is-small is-ink" disabled={!key.trim()}>
-        Connect
+        연결
       </button>
       <button
         type="button"
@@ -373,7 +373,7 @@ function LibraryStatus({ library }: { library: ReturnType<typeof useLibrary> }) 
           setTried(false)
         }}
       >
-        Cancel
+        취소
       </button>
     </form>
   )
@@ -384,7 +384,7 @@ function ImportButton({ onDeck, onError }: { onDeck: (d: Deck) => void; onError:
   return (
     <>
       <button className="lv-btn is-small is-quiet" onClick={() => ref.current?.click()}>
-        Import JSON
+        JSON 가져오기
       </button>
       <input
         ref={ref}
@@ -402,7 +402,7 @@ function ImportButton({ onDeck, onError }: { onDeck: (d: Deck) => void; onError:
             onError('')
             onDeck(deck)
           } catch {
-            onError(`${f.name} is not a deck file.`)
+            onError(`${f.name} 파일은 슬라이드 모음 파일이 아니에요.`)
           }
         }}
       />

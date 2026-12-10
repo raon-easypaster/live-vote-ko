@@ -20,8 +20,8 @@ export type Export = {
  * word filter flags stays out, even when the host let it onto the screen: a follow-up email is print.
  */
 export function writeupMarkdown(r: Export): string {
-  const date = new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-  const out = [`## ${r.title}: what surprised the room`, '', `*${r.participants.total} people, ${date}.*`, '']
+  const date = new Date(r.created_at).toLocaleDateString('ko-KR', { day: 'numeric', month: 'long', year: 'numeric' })
+  const out = [`## ${r.title}: 함께 나눈 이야기`, '', `*${date}, ${r.participants.total}명 참여*`, '']
   for (const { slide, results } of r.results) {
     if (results?.kind === 'words' && results.words.length) {
       out.push(`**${slide.title}**`, '', results.words.filter((w) => !isFlagged(w.text)).slice(0, 12).map((w) => (w.count > 1 ? `${w.text} (${w.count})` : w.text)).join(' · '), '')
@@ -31,7 +31,7 @@ export function writeupMarkdown(r: Export): string {
       for (const e of results.entries.filter((x) => !isFlagged(x.text)).slice(0, 6)) out.push(`> ${e.text}`, '')
     }
     if (results?.kind === 'number' && slide.kind === 'number' && slide.answer != null && results.total)
-      out.push(`**${slide.title}** The room guessed ${results.median}${slide.unit ? ` ${slide.unit}` : ''} (median). The truth: ${slide.answer}${slide.unit ? ` ${slide.unit}` : ''}.`, '')
+      out.push(`**${slide.title}** 모두의 예측(가운데 값): ${results.median}${slide.unit ? ` ${slide.unit}` : ''}. 정답: ${slide.answer}${slide.unit ? ` ${slide.unit}` : ''}.`, '')
   }
   return out.join('\n').trim() + '\n'
 }

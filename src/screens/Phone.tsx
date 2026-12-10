@@ -28,21 +28,21 @@ const answersKey = (code: string) => `live_kit_answers_${code}`
 const votesKey = (code: string) => `live_kit_votes_${code}`
 
 const MESSAGES: Record<string, string> = {
-  not_found: 'No session with that code. Check the screen and try again.',
-  bad_code: `The code is ${CODE_LENGTH} letters.`,
-  ended: 'This session has ended.',
-  closed: 'Voting is closed for this one.',
-  not_current: 'The host has moved on.',
-  already_answered: 'Your answer is locked in.',
-  not_started: 'Not yet: wait for the clock.',
-  rate_limited: 'Slow down a little and try again.',
-  not_configured: 'Live sessions are not switched on yet.',
-  unavailable: 'Live sessions are not switched on yet.',
-  offline: 'You seem to be offline.',
-  join_first: 'Join the session first.',
-  name_flagged: 'Pick another name: that one goes on the big screen.',
+  not_found: '그 코드로 열린 모임이 없어요. 화면의 코드를 다시 확인해 주세요.',
+  bad_code: `참여 코드는 영어 글자 ${CODE_LENGTH}개예요.`,
+  ended: '이 모임은 끝났어요.',
+  closed: '이 슬라이드는 응답이 마감됐어요.',
+  not_current: '진행자가 다음으로 넘어갔어요.',
+  already_answered: '응답이 이미 확정됐어요.',
+  not_started: '아직이에요. 시작 신호를 기다려 주세요.',
+  rate_limited: '조금 천천히, 잠시 뒤에 다시 해 주세요.',
+  not_configured: '아직 모임 기능이 켜져 있지 않아요.',
+  unavailable: '아직 모임 기능이 켜져 있지 않아요.',
+  offline: '인터넷 연결이 끊긴 것 같아요.',
+  join_first: '먼저 모임에 참여해 주세요.',
+  name_flagged: '다른 이름을 적어 주세요. 이름이 큰 화면에 나올 수 있어요.',
 }
-const message = (e: unknown) => MESSAGES[(e as ApiError)?.error] ?? 'Something went wrong. Try again.'
+const message = (e: unknown) => MESSAGES[(e as ApiError)?.error] ?? '문제가 생겼어요. 다시 해 주세요.'
 
 export function Phone() {
   const pid = useMemo(() => participantId(), [])
@@ -68,7 +68,7 @@ function JoinForm({ pid, onJoined }: { pid: string; onJoined: (j: Joined) => voi
     e.preventDefault()
     const c = cleanCode(code)
     if (!c) return setErr(MESSAGES.bad_code)
-    if (!name.trim()) return setErr('Add a name, so the host can say hello.')
+    if (!name.trim()) return setErr('이름을 적어 주세요. 진행자가 반갑게 맞을 수 있어요.')
     setBusy(true)
     setErr('')
     try {
@@ -93,10 +93,10 @@ function JoinForm({ pid, onJoined }: { pid: string; onJoined: (j: Joined) => voi
       </header>
       <main className="lv-phone-main">
         <form className="lv-joinform" onSubmit={submit} noValidate>
-          <div className="lv-eyebrow">Join the session</div>
-          <h1 className="lv-title">Enter the code on the screen.</h1>
+          <div className="lv-eyebrow">모임 참여하기</div>
+          <h1 className="lv-title">화면에 보이는 참여 코드를 적어 주세요.</h1>
           <label className="lv-field">
-            <span>Code</span>
+            <span>참여 코드</span>
             <input
               className="lv-input is-code"
               value={code}
@@ -114,12 +114,12 @@ function JoinForm({ pid, onJoined }: { pid: string; onJoined: (j: Joined) => voi
               autoCorrect="off"
               spellCheck={false}
               placeholder="····"
-              aria-label="Session code"
+              aria-label="참여 코드"
             />
           </label>
           <label className="lv-field">
-            <span>Your name</span>
-            <input className="lv-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.name} autoComplete="given-name" placeholder="First name is fine" />
+            <span>이름</span>
+            <input className="lv-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.name} autoComplete="given-name" placeholder="이름만 적어도 돼요" />
           </label>
           {err && (
             <div className="lv-error" role="alert">
@@ -127,10 +127,10 @@ function JoinForm({ pid, onJoined }: { pid: string; onJoined: (j: Joined) => voi
             </div>
           )}
           <button className="lv-btn is-primary is-block" disabled={busy}>
-            {busy ? 'Joining…' : 'Join'}
+            {busy ? '참여하는 중…' : '참여하기'}
           </button>
           <p className="lv-muted" style={{ fontSize: 13, margin: 0 }}>
-            Only your name and your answers are kept. Word clouds and open answers show on screen without names.
+            이름과 응답만 저장해요. 단어 구름과 자유 답변은 이름 없이 화면에 나와요.
           </p>
         </form>
       </main>
@@ -169,7 +169,7 @@ function Room({ pid, joined, onLeave }: { pid: string; joined: Joined; onLeave: 
           <b>{code}</b> · {joined.name}
         </span>
         <button className="lv-btn is-quiet is-small" onClick={onLeave}>
-          Leave
+          나가기
         </button>
       </header>
       <main className="lv-phone-main" aria-live="polite">
@@ -177,7 +177,7 @@ function Room({ pid, joined, onLeave }: { pid: string; joined: Joined; onLeave: 
           error ? (
             <div className="lv-status is-quiet">{message(error)}</div>
           ) : (
-            <div className="lv-status is-quiet">Connecting…</div>
+            <div className="lv-status is-quiet">연결하는 중…</div>
           )
         ) : s.phase === 'ended' ? (
           <Ended code={code} pid={pid} />
@@ -186,14 +186,14 @@ function Room({ pid, joined, onLeave }: { pid: string; joined: Joined; onLeave: 
         ) : (
           <SlideView key={s.slide.id} s={s} pid={pid} offset={offset} mine={answers[s.slide.id]} onAnswered={(a) => (remember(s.slide.id, a), refresh())} />
         )}
-        {error && s && error.status !== 404 && <div className="lv-status is-quiet">{message(error)} Retrying…</div>}
+        {error && s && error.status !== 404 && <div className="lv-status is-quiet">{message(error)} 다시 연결하는 중…</div>}
       </main>
       {s && s.phase === 'live' && !s.settings.paced && (
         <footer className="lv-phone-bottom">
           <Reactions code={code} pid={pid} />
           {s.qaSlide && s.slide.kind !== 'qa' && !s.settings.paced && (
             <button className="lv-btn is-small" onClick={() => setAsking(true)}>
-              Ask a question
+              질문하기
             </button>
           )}
         </footer>
@@ -224,7 +224,7 @@ function SlideView({ s, pid, offset, mine, onAnswered }: { s: PublicState; pid: 
   const head = (
     <>
       <div className="lv-row" style={{ justifyContent: 'space-between' }}>
-        <div className="lv-eyebrow">{slide.kind === 'content' ? slide.eyebrow || 'On screen' : `${s.index + 1} / ${s.count}`}</div>
+        <div className="lv-eyebrow">{slide.kind === 'content' ? slide.eyebrow || '화면을 보세요' : `${s.index + 1} / ${s.count}`}</div>
         {s.timerAt != null && s.timerSeconds != null && slide.kind !== 'quiz' && <Clock at={s.timerAt} seconds={s.timerSeconds} offset={offset} />}
       </div>
       <h1 className="lv-title">{slide.title}</h1>
@@ -241,7 +241,7 @@ function SlideView({ s, pid, offset, mine, onAnswered }: { s: PublicState; pid: 
   const room =
     mine && s.showResults && s.results ? (
       <div className="lv-phone-results">
-        <div className="lv-eyebrow is-plain">The room</div>
+        <div className="lv-eyebrow is-plain">모두의 응답</div>
         <SlideResults slide={slide} results={s.results} compact />
       </div>
     ) : null
@@ -263,7 +263,7 @@ function SlideView({ s, pid, offset, mine, onAnswered }: { s: PublicState; pid: 
               {slide.body}
             </p>
           )}
-          <div className="lv-status is-quiet">Eyes on the screen.</div>
+          <div className="lv-status is-quiet">화면을 함께 봐 주세요.</div>
         </>
       )
     case 'poll':
@@ -378,11 +378,11 @@ function SlideView({ s, pid, offset, mine, onAnswered }: { s: PublicState; pid: 
             onSend={(n) => send({ number: n })}
             sent={!!mine}
           />
-          {mine && 'number' in mine && !s.showResults && <div className="lv-status">Your guess: {formatNumber(mine.number, slide.unit)}. The truth comes at the reveal.</div>}
+          {mine && 'number' in mine && !s.showResults && <div className="lv-status">내 예측: {formatNumber(mine.number, slide.unit)}. 정답은 공개할 때 알려 드려요.</div>}
           {mine && 'number' in mine && s.showResults && slide.answer != null && (
             <div className="lv-status">
-              You guessed {formatNumber(mine.number, slide.unit)}:{' '}
-              {mine.number === slide.answer ? 'spot on.' : `off by ${formatNumber(Math.abs(mine.number - slide.answer), slide.unit)}.`}
+              내 예측 {formatNumber(mine.number, slide.unit)}:{' '}
+              {mine.number === slide.answer ? '정확히 맞혔어요.' : `정답과 ${formatNumber(Math.abs(mine.number - slide.answer), slide.unit)} 차이가 나요.`}
             </div>
           )}
           {errBox}
@@ -406,7 +406,7 @@ function SlideView({ s, pid, offset, mine, onAnswered }: { s: PublicState; pid: 
           <Note s={s} answered={!!mine} />
           {mine && s.showResults && s.results?.kind === 'grid' && (
             <div className="lv-phone-results">
-              <div className="lv-eyebrow is-plain">The room · you in gold</div>
+              <div className="lv-eyebrow is-plain">모두의 응답 · 금색 점이 나예요</div>
               <GridChart slide={slide} points={s.results.points} mean={s.results.mean} mine={'x' in mine ? mine : null} />
             </div>
           )}
@@ -455,8 +455,8 @@ function SlideView({ s, pid, offset, mine, onAnswered }: { s: PublicState; pid: 
 }
 
 function Note({ s, answered }: { s: PublicState; answered: boolean }) {
-  if (!s.accepting) return <div className="lv-status is-quiet">Voting is closed.</div>
-  if (answered) return <div className="lv-status">Sent. You can change it until the host moves on.</div>
+  if (!s.accepting) return <div className="lv-status is-quiet">응답 마감</div>
+  if (answered) return <div className="lv-status">보냈어요. 진행자가 넘어가기 전까지 바꿀 수 있어요.</div>
   return null
 }
 
@@ -544,23 +544,23 @@ function Quiz({
     const right = !!me?.last?.correct
     return (
       <>
-        <div className="lv-eyebrow">{!answered ? 'No answer' : right ? 'Right' : 'Not this time'}</div>
+        <div className="lv-eyebrow">{!answered ? '응답 없음' : right ? '정답이에요' : '아쉬워요'}</div>
         <div className="lv-big">{right && me?.last ? `+${me.last.points}` : !answered ? '—' : '0'}</div>
-        {right && me && me.streak > 1 && <div className="lv-streak">{me.streak} in a row · streak bonus included</div>}
+        {right && me && me.streak > 1 && <div className="lv-streak">{me.streak}번 연속 정답 · 연속 정답 보너스 포함</div>}
         <h1 className="lv-title" style={{ fontSize: 22 }}>
           {slide.title}
         </h1>
         {slide.typed ? (
           <div className="lv-status">
-            The answer: <b>{slide.typed[0]}</b>
-            {wrote != null && !right ? ` · you typed “${wrote}”` : ''}
+            정답: <b>{slide.typed[0]}</b>
+            {wrote != null && !right ? ` · 내가 쓴 답: “${wrote}”` : ''}
           </div>
         ) : (
           <Choices slide={slide} picked={picked} correct={slide.correct} disabled onPick={() => {}} quiz />
         )}
         {me && me.rank != null && (
           <div className="lv-status">
-            {me.score.toLocaleString('en')} points · #{me.rank} of {me.of}
+            {me.score.toLocaleString('ko-KR')}점 · {me.of}명 중 {me.rank}등
           </div>
         )}
       </>
@@ -570,7 +570,7 @@ function Quiz({
     <>
       <div className="lv-row" style={{ justifyContent: 'space-between' }}>
         <div className="lv-eyebrow">
-          Quiz · {s.index + 1} / {s.count}
+          퀴즈 · {s.index + 1} / {s.count}
         </div>
         <div className={`lv-mono${!lead && left <= 5 ? ' lv-gold' : ''}`} style={{ fontSize: 22 }} aria-hidden>
           {lead ? Math.ceil((s.timerAt! - now) / 1000) : Math.ceil(left)}
@@ -579,7 +579,7 @@ function Quiz({
       <h1 className="lv-title">{slide.title}</h1>
       {slide.image && <img className="lv-phone-img" src={slide.image} alt="" />}
       {lead ? (
-        <div className="lv-status">Get ready…</div>
+        <div className="lv-status">준비하세요…</div>
       ) : slide.typed ? (
         <form
           onSubmit={(e) => {
@@ -594,22 +594,22 @@ function Quiz({
             value={wrote ?? typed}
             disabled={!open || busy}
             maxLength={LIMITS.option}
-            placeholder="Type your answer"
-            aria-label="Your answer"
+            placeholder="답을 적어 주세요"
+            aria-label="내 응답"
             autoComplete="off"
             autoCorrect="off"
             onChange={(e) => setTyped(e.target.value)}
           />
           <button className="lv-btn is-primary is-block" disabled={!open || busy || !typed.trim()}>
-            Lock it in
+            답 확정하기
           </button>
         </form>
       ) : (
         <Choices slide={slide} picked={picked} disabled={!open || busy} onPick={(i) => send({ choice: i })} quiz />
       )}
       {errBox}
-      {answered && <div className="lv-status">Locked in. Wait for the answer.</div>}
-      {!answered && !lead && !open && <div className="lv-status is-quiet">Time’s up.</div>}
+      {answered && <div className="lv-status">답을 확정했어요. 정답을 기다려 주세요.</div>}
+      {!answered && !lead && !open && <div className="lv-status is-quiet">시간이 다 됐어요.</div>}
     </>
   )
 }
@@ -632,13 +632,13 @@ function Words({ entries, initial, disabled, onSend, sent }: { entries: number; 
           value={w}
           maxLength={LIMITS.word}
           disabled={disabled}
-          placeholder={i === 0 ? 'A word or two' : 'Another (optional)'}
-          aria-label={`Word ${i + 1}`}
+          placeholder={i === 0 ? '한두 단어로 적어 주세요' : '하나 더 (안 적어도 돼요)'}
+          aria-label={`단어 ${i + 1}`}
           onChange={(e) => setWords(words.map((x, j) => (j === i ? e.target.value : x)))}
         />
       ))}
       <button className="lv-btn is-primary is-block" disabled={disabled || !ok}>
-        {sent ? 'Update' : 'Send'}
+        {sent ? '다시 보내기' : '보내기'}
       </button>
     </form>
   )
@@ -659,8 +659,8 @@ function OpenText({ initial, disabled, onSend, sent }: { initial: string; disabl
         value={text}
         maxLength={LIMITS.text}
         disabled={disabled}
-        placeholder="One line is plenty"
-        aria-label="Your answer"
+        placeholder="한 줄이면 충분해요"
+        aria-label="내 응답"
         onChange={(e) => setText(e.target.value)}
       />
       <div className="lv-row" style={{ justifyContent: 'space-between' }}>
@@ -669,7 +669,7 @@ function OpenText({ initial, disabled, onSend, sent }: { initial: string; disabl
         </span>
       </div>
       <button className="lv-btn is-primary is-block" disabled={disabled || !text.trim()}>
-        {sent ? 'Update' : 'Send'}
+        {sent ? '다시 보내기' : '보내기'}
       </button>
     </form>
   )
@@ -686,7 +686,7 @@ function AskInline({ code, pid }: { code: string; pid: string }) {
         try {
           const r = await live.ask(code, pid, text)
           setText('')
-          setNote(r.held ? 'Sent to the host, who will have a look before it goes on screen.' : 'Asked. Vote for the ones you want answered too.')
+          setNote(r.held ? '진행자에게 보냈어요. 진행자가 확인한 뒤 화면에 나와요.' : '질문을 보냈어요. 듣고 싶은 다른 질문에도 공감을 눌러 주세요.')
         } catch (x) {
           setNote(message(x))
         }
@@ -698,12 +698,12 @@ function AskInline({ code, pid }: { code: string; pid: string }) {
         style={{ minHeight: 72 }}
         value={text}
         maxLength={LIMITS.question}
-        placeholder="Your question"
-        aria-label="Your question"
+        placeholder="질문을 적어 주세요"
+        aria-label="내 질문"
         onChange={(e) => setText(e.target.value)}
       />
       <button className="lv-btn is-primary is-block" disabled={!text.trim()}>
-        Ask
+        질문 보내기
       </button>
       {note && <div className="lv-status">{note}</div>}
     </form>
@@ -731,13 +731,13 @@ function QaVotes({ s, pid }: { s: PublicState; pid: string }) {
         actions={(q) =>
           q.answered ? (
             <span className="lv-mono lv-muted" style={{ fontSize: 11 }}>
-              DONE
+              답변함
             </span>
           ) : (
             <button
               className={`lv-votebtn${votes[q.id] ? ' is-on' : ''}`}
               aria-pressed={!!votes[q.id]}
-              aria-label={votes[q.id] ? 'Take back your vote' : 'Vote for this question'}
+              aria-label={votes[q.id] ? '공감 취소하기' : '이 질문에 공감하기'}
               onClick={() => toggle(q.id)}
             >
               ▲
@@ -751,11 +751,11 @@ function QaVotes({ s, pid }: { s: PublicState; pid: string }) {
 
 function AskSheet({ code, pid, onClose }: { code: string; pid: string; onClose: () => void }) {
   return (
-    <div className="lv-sheet" role="dialog" aria-label="Ask a question">
+    <div className="lv-sheet" role="dialog" aria-label="질문하기">
       <div className="lv-row" style={{ justifyContent: 'space-between' }}>
-        <div className="lv-eyebrow">Ask a question</div>
+        <div className="lv-eyebrow">질문하기</div>
         <button className="lv-btn is-quiet is-small" onClick={onClose}>
-          Close
+          닫기
         </button>
       </div>
       <AskInline code={code} pid={pid} />
@@ -781,13 +781,13 @@ function Leader({ s, pid }: { s: PublicState; pid: string }) {
       <div className="lv-eyebrow">{slide.title}</div>
       {me && me.rank != null ? (
         <>
-          <div className="lv-big">#{me.rank}</div>
+          <div className="lv-big">{me.rank}등</div>
           <div className="lv-status">
-            {me.score.toLocaleString('en')} points · {me.of} playing
+            {me.score.toLocaleString('ko-KR')}점 · {me.of}명 참여 중
           </div>
         </>
       ) : (
-        <div className="lv-status is-quiet">No quiz answers from you yet.</div>
+        <div className="lv-status is-quiet">아직 퀴즈에 답하지 않았어요.</div>
       )}
       {s.results?.kind === 'board' && (
         <div style={{ fontSize: 16 }}>
@@ -808,11 +808,11 @@ function Ended({ code, pid }: { code: string; pid: string }) {
   }, [code, pid])
   return (
     <div className="lv-center">
-      <div className="lv-eyebrow">That’s it</div>
-      <h1 className="lv-title">Thank you for joining.</h1>
+      <div className="lv-eyebrow">모두 마쳤어요</div>
+      <h1 className="lv-title">함께해 주셔서 감사합니다.</h1>
       {me?.rank != null && me.score > 0 && (
         <div className="lv-status">
-          You finished #{me.rank} of {me.of} with {me.score.toLocaleString('en')} points.
+          {me.score.toLocaleString('ko-KR')}점으로 {me.of}명 중 {me.rank}등을 했어요.
         </div>
       )}
       {BRAND.url && (
@@ -845,15 +845,15 @@ function Reactions({ code, pid }: { code: string; pid: string }) {
       /* no vibration here */
     }
     live.react(code, pid, emoji).then(
-      () => setNote({ id, text: 'Sent to the screen' }),
-      (e: ApiError) => setNote({ id, text: e.status === 429 ? 'Easy, one moment' : 'Not sent. Try again.' }),
+      () => setNote({ id, text: '화면으로 보냈어요' }),
+      (e: ApiError) => setNote({ id, text: e.status === 429 ? '잠깐만요, 조금 천천히 눌러 주세요' : '보내지 못했어요. 다시 눌러 주세요.' }),
     )
   }
   return (
     <div className="lv-rxwrap">
-      <div className="lv-rx" role="group" aria-label="Send a reaction to the screen">
+      <div className="lv-rx" role="group" aria-label="화면으로 반응 보내기">
         {REACTIONS.map((r) => (
-          <button key={r} aria-label={`React ${r}`} onClick={(e) => send(r, e.currentTarget)}>
+          <button key={r} aria-label={`반응 ${r} 보내기`} onClick={(e) => send(r, e.currentTarget)}>
             {r}
           </button>
         ))}
@@ -890,7 +890,7 @@ function MultiChoices({
   return (
     <div style={{ display: 'grid', gap: 10 }}>
       <div className="lv-mono lv-muted" style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-        Pick up to {max} · {picked.length} picked
+        {max}개까지 고를 수 있어요 · {picked.length}개 고름
       </div>
       <div className="lv-choices" role="group" aria-label={slide.title}>
         {slide.options.map((o, i) => {
@@ -914,7 +914,7 @@ function MultiChoices({
         })}
       </div>
       <button className="lv-btn is-primary is-block" disabled={disabled || !picked.length} onClick={() => onSend(picked)}>
-        {sent ? 'Update' : 'Send'}
+        {sent ? '다시 보내기' : '보내기'}
       </button>
     </div>
   )
@@ -932,7 +932,7 @@ function RankInput({ options, initial, disabled, onSend, sent }: { options: stri
   return (
     <div style={{ display: 'grid', gap: 10 }}>
       <div className="lv-mono lv-muted" style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-        Top is first. Move with the arrows.
+        맨 위가 1순위예요. 화살표로 옮겨 주세요.
       </div>
       <ol className="lv-ranklist">
         {order.map((opt, k) => (
@@ -940,10 +940,10 @@ function RankInput({ options, initial, disabled, onSend, sent }: { options: stri
             <span className="lv-bar-mark">{k + 1}</span>
             <span>{options[opt]}</span>
             <span className="lv-rank-moves">
-              <button className="lv-btn is-small" aria-label={`Move ${options[opt]} up`} disabled={disabled || k === 0} onClick={() => move(k, -1)}>
+              <button className="lv-btn is-small" aria-label={`${options[opt]} 위로 올리기`} disabled={disabled || k === 0} onClick={() => move(k, -1)}>
                 ↑
               </button>
-              <button className="lv-btn is-small" aria-label={`Move ${options[opt]} down`} disabled={disabled || k === order.length - 1} onClick={() => move(k, 1)}>
+              <button className="lv-btn is-small" aria-label={`${options[opt]} 아래로 내리기`} disabled={disabled || k === order.length - 1} onClick={() => move(k, 1)}>
                 ↓
               </button>
             </span>
@@ -951,7 +951,7 @@ function RankInput({ options, initial, disabled, onSend, sent }: { options: stri
         ))}
       </ol>
       <button className="lv-btn is-primary is-block" disabled={disabled} onClick={() => onSend(order)}>
-        {sent ? 'Update my order' : 'Send my order'}
+        {sent ? '순서 다시 보내기' : '순서 보내기'}
       </button>
     </div>
   )
@@ -977,7 +977,7 @@ function PointsInput({
   return (
     <div style={{ display: 'grid', gap: 10 }}>
       <div className="lv-points-left" aria-live="polite">
-        <b>{left}</b> of {POINTS_BUDGET} points left
+        {POINTS_BUDGET}점 중 <b>{left}</b>점 남았어요
         <span className="lv-points-meter" aria-hidden>
           <span style={{ width: `${used}%` }} />
         </span>
@@ -985,24 +985,24 @@ function PointsInput({
       {options.map((o, i) => (
         <div key={i} className="lv-pointrow">
           <span className="lv-pointrow-label">{o}</span>
-          <button className="lv-btn is-small" aria-label={`10 fewer for ${o}`} disabled={disabled || points[i] === 0} onClick={() => set(i, points[i] - 10)}>
+          <button className="lv-btn is-small" aria-label={`${o} 10점 빼기`} disabled={disabled || points[i] === 0} onClick={() => set(i, points[i] - 10)}>
             −
           </button>
           <input
             className="lv-input lv-pointrow-n"
             inputMode="numeric"
-            aria-label={`Points for ${o}`}
+            aria-label={`${o} 점수`}
             value={points[i]}
             disabled={disabled}
             onChange={(e) => set(i, Number(e.target.value.replace(/\D/g, '')) || 0)}
           />
-          <button className="lv-btn is-small" aria-label={`10 more for ${o}`} disabled={disabled || left === 0} onClick={() => set(i, points[i] + Math.min(10, left))}>
+          <button className="lv-btn is-small" aria-label={`${o} 10점 더하기`} disabled={disabled || left === 0} onClick={() => set(i, points[i] + Math.min(10, left))}>
             +
           </button>
         </div>
       ))}
       <button className="lv-btn is-primary is-block" disabled={disabled || used === 0} onClick={() => onSend(points)}>
-        {sent ? 'Update' : 'Send'}
+        {sent ? '다시 보내기' : '보내기'}
       </button>
     </div>
   )
@@ -1028,8 +1028,8 @@ function NumberInput({ slide, initial, disabled, onSend, sent }: { slide: Number
           inputMode="decimal"
           value={v}
           disabled={disabled}
-          placeholder="Your guess"
-          aria-label="Your guess"
+          placeholder="내 예측"
+          aria-label="내 예측"
           onChange={(e) => setV(e.target.value)}
         />
         {slide.unit && <span className="lv-mono">{slide.unit}</span>}
@@ -1042,7 +1042,7 @@ function NumberInput({ slide, initial, disabled, onSend, sent }: { slide: Number
         step={step}
         value={ok ? n : (slide.min + slide.max) / 2}
         disabled={disabled}
-        aria-label="Your guess, as a slider"
+        aria-label="내 예측 (막대로 고르기)"
         onChange={(e) => setV(e.target.value)}
       />
       <div className="lv-row lv-mono lv-muted" style={{ justifyContent: 'space-between', fontSize: 12 }}>
@@ -1050,7 +1050,7 @@ function NumberInput({ slide, initial, disabled, onSend, sent }: { slide: Number
         <span>{formatNumber(slide.max, slide.unit)}</span>
       </div>
       <button className="lv-btn is-primary is-block" disabled={disabled || !ok}>
-        {sent ? 'Update my guess' : 'Lock in my guess'}
+        {sent ? '예측 다시 보내기' : '예측 보내기'}
       </button>
     </form>
   )
@@ -1079,7 +1079,7 @@ function GridInput({
   return (
     <div style={{ display: 'grid', gap: 10 }}>
       <div className="lv-mono lv-muted" style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-        Tap the square, or use the sliders
+        네모 안을 누르거나 아래 막대를 움직여 주세요
       </div>
       <GridChart slide={slide} points={[]} mean={null} onPick={pick} mine={touched ? p : null} />
       <label className="lv-field">
@@ -1095,7 +1095,7 @@ function GridInput({
         <input type="range" className="lv-range" min={0} max={100} value={p.y} disabled={disabled} onChange={(e) => pick({ ...p, y: Number(e.target.value) })} />
       </label>
       <button className="lv-btn is-primary is-block" disabled={disabled || !touched} onClick={() => onSend(p)}>
-        {sent ? 'Move my dot' : 'Place my dot'}
+        {sent ? '내 점 옮기기' : '내 점 찍기'}
       </button>
     </div>
   )
@@ -1106,8 +1106,8 @@ function Clock({ at, seconds, offset }: { at: number; seconds: number; offset: n
   const now = useNow(true, 250) + offset
   const left = Math.ceil((at + seconds * 1000 - now) / 1000)
   return (
-    <span className={`lv-mono${left <= 5 ? ' lv-gold' : ''}`} style={{ fontSize: 15 }} aria-label={left > 0 ? `${left} seconds left` : 'Time is up'}>
-      {left > 0 ? `${left}s` : 'Time’s up'}
+    <span className={`lv-mono${left <= 5 ? ' lv-gold' : ''}`} style={{ fontSize: 15 }} aria-label={left > 0 ? `${left}초 남음` : '시간이 다 됐어요'}>
+      {left > 0 ? `${left}초` : '시간 끝'}
     </span>
   )
 }
@@ -1149,29 +1149,29 @@ function Paced({ s, pid, answers, remember }: { s: PublicState; pid: string; ans
   if (!slide)
     return (
       <div className="lv-center">
-        <div className="lv-eyebrow">All done</div>
-        <h1 className="lv-title">Thank you. That’s every question.</h1>
+        <div className="lv-eyebrow">모두 마쳤어요</div>
+        <h1 className="lv-title">감사합니다. 모든 질문을 마쳤어요.</h1>
         <button className="lv-btn" onClick={() => go(0)}>
-          Look back through it
+          처음부터 다시 보기
         </button>
       </div>
     )
   const view: PublicState = { ...s, slide, index: i, results: results ?? undefined, showResults: !!results, timerAt: null, timerSeconds: null }
   return (
     <>
-      <div className="lv-paced-progress" aria-label={`Question ${i + 1} of ${slides.length}`}>
+      <div className="lv-paced-progress" aria-label={`전체 ${slides.length}개 중 ${i + 1}번째`}>
         <i style={{ width: `${((i + 1) / slides.length) * 100}%` }} />
       </div>
       <SlideView key={slide.id} s={view} pid={pid} offset={0} mine={mine} onAnswered={(a) => remember(slide.id, a)} />
       <nav className="lv-paced-nav">
         <button className="lv-btn" onClick={() => go(i - 1)} disabled={i === 0}>
-          ← Back
+          ← 이전
         </button>
         <span className="lv-mono lv-muted" style={{ fontSize: 12 }}>
           {i + 1} / {slides.length}
         </span>
         <button className="lv-btn is-ink" onClick={() => go(i + 1)}>
-          {i === slides.length - 1 ? 'Finish' : ANSWERABLE.has(slide.kind) && !mine ? 'Skip' : 'Next →'}
+          {i === slides.length - 1 ? '마치기' : ANSWERABLE.has(slide.kind) && !mine ? '건너뛰기' : '다음 →'}
         </button>
       </nav>
     </>

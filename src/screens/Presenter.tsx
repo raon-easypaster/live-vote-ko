@@ -118,7 +118,7 @@ export function Presenter({ hosting, onExit, onReport, themeBtn }: { hosting: Ho
       const { csv: _csv, ...rest } = r // eslint-disable-line @typescript-eslint/no-unused-vars
       download(`${base}.json`, JSON.stringify(rest, null, 2), 'application/json')
     } catch {
-      alert('Export failed. Try again.')
+      alert('내보내기에 실패했어요. 다시 해 보세요.')
     }
   }
 
@@ -127,10 +127,10 @@ export function Presenter({ hosting, onExit, onReport, themeBtn }: { hosting: Ho
       <div className="lv">
         <div className="lv-library">
           <div className="lv-status is-quiet">
-            {error ? (error.status === 403 ? 'This browser’s host key does not match the session.' : `Cannot reach the session (${error.error}). Retrying…`) : 'Connecting…'}
+            {error ? (error.status === 403 ? '이 브라우저의 진행자 키가 이 모임과 맞지 않아요.' : `모임에 연결할 수 없어요 (${error.error}). 다시 연결하는 중…`) : '연결하는 중…'}
           </div>
           <button className="lv-btn" onClick={onExit} style={{ justifySelf: 'start' }}>
-            Back to the library
+            보관함으로 돌아가기
           </button>
         </div>
       </div>
@@ -139,7 +139,7 @@ export function Presenter({ hosting, onExit, onReport, themeBtn }: { hosting: Ho
   const slide = s.slide
   const answerable = ANSWERABLE.has(slide.kind)
   const paced = !!s.settings.paced
-  const revealLabel = slide.kind === 'quiz' ? 'Reveal' : slide.kind === 'number' ? (s.showResults ? 'Hide guesses' : 'Reveal the truth') : s.showResults ? 'Hide results' : 'Reveal results'
+  const revealLabel = slide.kind === 'quiz' ? '정답 공개' : slide.kind === 'number' ? (s.showResults ? '예측 숨기기' : '정답 공개') : s.showResults ? '결과 숨기기' : '결과 공개'
   const url = joinUrl(code)
   const host = joinHost()
   return (
@@ -163,23 +163,23 @@ export function Presenter({ hosting, onExit, onReport, themeBtn }: { hosting: Ho
         idle={idle}
         paced={paced}
         topControls={
-          <button className="lv-sound" aria-pressed={sound} onClick={() => setSound(!sound)} title="Sound for the quiz and the podium (S)">
-            {sound ? 'Sound on' : 'Sound off'}
+          <button className="lv-sound" aria-pressed={sound} onClick={() => setSound(!sound)} title="퀴즈와 시상대 소리 켜기/끄기 (S)">
+            {sound ? '소리 켜짐' : '소리 꺼짐'}
           </button>
         }
         bottom={
           <div className="lv-controls">
-            {s.phase === 'ended' && <span style={{ marginRight: 8 }}>Ended</span>}
-            {error && <span style={{ marginRight: 8 }}>Reconnecting…</span>}
+            {s.phase === 'ended' && <span style={{ marginRight: 8 }}>마친 모임</span>}
+            {error && <span style={{ marginRight: 8 }}>다시 연결하는 중…</span>}
             {s.held.length > 0 && (
               <button className="lv-btn is-small is-on" onClick={() => window.open(consoleUrl(hosting, false), `console-${code}`, 'width=520,height=900')}>
-                {s.held.length} held · console
+                확인 대기 {s.held.length}개 · 진행 화면
               </button>
             )}
-            <button className="lv-btn is-small" onClick={() => goto(s.index - 1)} disabled={s.index === 0} aria-label="Previous slide">
+            <button className="lv-btn is-small" onClick={() => goto(s.index - 1)} disabled={s.index === 0} aria-label="이전 슬라이드">
               ←
             </button>
-            <button className="lv-btn is-small is-ink" onClick={() => goto(s.index + 1)} disabled={s.index >= s.count - 1} aria-label="Next slide">
+            <button className="lv-btn is-small is-ink" onClick={() => goto(s.index + 1)} disabled={s.index >= s.count - 1} aria-label="다음 슬라이드">
               →
             </button>
             {answerable && (
@@ -187,57 +187,57 @@ export function Presenter({ hosting, onExit, onReport, themeBtn }: { hosting: Ho
                 <button
                   className={`lv-btn is-small${s.showResults ? ' is-on' : slide.kind !== 'quiz' ? ' is-ink' : ''}`}
                   onClick={() => control('results', { on: !s.showResults })}
-                  title="Show or hide the results on the screen and the phones (R)"
+                  title="화면과 휴대폰에 결과를 보이거나 숨겨요 (R)"
                 >
                   {revealLabel}
                 </button>
                 {slide.kind !== 'quiz' && (
                   <button className={`lv-btn is-small${s.accepting ? ' is-on' : ''}`} onClick={() => control('accepting', { on: !s.accepting })}>
-                    {s.accepting ? 'Voting open' : 'Voting closed'}
+                    {s.accepting ? '응답 받는 중' : '응답 마감됨'}
                   </button>
                 )}
                 {slide.kind !== 'quiz' && slide.timer && !paced && (
                   <button className="lv-btn is-small" onClick={() => control('timer')}>
-                    Restart timer
+                    타이머 다시 시작
                   </button>
                 )}
               </>
             )}
             <button className={`lv-btn is-small${join ? ' is-on' : ''}`} onClick={() => setJoin(!join)}>
-              Join code
+              참여 코드
             </button>
-            <button className="lv-btn is-small" onClick={() => window.open(consoleUrl(hosting, false), `console-${code}`, 'width=520,height=900')} title="Notes, next slide and controls, in a window the room doesn’t see (C)">
-              Console
+            <button className="lv-btn is-small" onClick={() => window.open(consoleUrl(hosting, false), `console-${code}`, 'width=520,height=900')} title="메모, 다음 슬라이드, 조작 버튼을 사람들에게 보이지 않는 창에 띄워요 (C)">
+              진행 화면
             </button>
             <a className="lv-btn is-small is-quiet" href={`/live?c=${code}`} target="_blank" rel="noreferrer">
-              Phone view
+              휴대폰 화면
             </a>
             <button className="lv-btn is-small is-quiet" onClick={exportAll}>
-              Export
+              내보내기
             </button>
             {themeBtn}
             {s.phase === 'live' ? (
-              <button className="lv-btn is-small is-quiet" onClick={() => confirm('End the session? Phones will stop accepting answers.') && control('end')}>
-                End
+              <button className="lv-btn is-small is-quiet" onClick={() => confirm('모임을 마칠까요? 마치면 휴대폰에서 더 이상 응답을 받지 않아요.') && control('end')}>
+                마치기
               </button>
             ) : (
               <>
                 <button className="lv-btn is-small is-ink" onClick={onReport}>
-                  Report
+                  결과 보고서
                 </button>
                 <button className="lv-btn is-small is-quiet" onClick={() => control('reopen')}>
-                  Reopen
+                  다시 열기
                 </button>
               </>
             )}
             <button className="lv-btn is-small is-quiet" onClick={onExit}>
-              Exit
+              나가기
             </button>
           </div>
         }
       />
       {spotlight && (
-        <div className="lv-overlay" onClick={() => setSpotlight(null)} role="dialog" aria-label="Spotlit answer">
+        <div className="lv-overlay" onClick={() => setSpotlight(null)} role="dialog" aria-label="크게 띄운 응답">
           <p className="lv-spotlight">{spotlight}</p>
         </div>
       )}

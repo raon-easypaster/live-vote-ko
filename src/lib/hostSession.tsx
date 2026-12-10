@@ -55,10 +55,10 @@ export function useHostSession(hosting: Hosting, opts: { onSpotlight?: (text: st
       qa: (q: QuestionRow) => (
         <>
           <button className="lv-btn is-small" onClick={() => live.moderate(code, token, q.id, { answered: !q.answered }).then(refresh)}>
-            {q.answered ? 'Reopen' : 'Answered'}
+            {q.answered ? '다시 열기' : '답했어요'}
           </button>
-          <button className="lv-btn is-small is-quiet" aria-label="Hide this question" onClick={() => live.moderate(code, token, q.id, { hidden: true }).then(refresh)}>
-            Hide
+          <button className="lv-btn is-small is-quiet" aria-label="이 질문 숨기기" onClick={() => live.moderate(code, token, q.id, { hidden: true }).then(refresh)}>
+            숨기기
           </button>
         </>
       ),
@@ -67,11 +67,11 @@ export function useHostSession(hosting: Hosting, opts: { onSpotlight?: (text: st
         <>
           {onSpotlight && (
             <button className="lv-btn is-small" onClick={() => onSpotlight(e.text)}>
-              Spotlight
+              크게 보기
             </button>
           )}
-          <button className="lv-btn is-small" aria-label="Hide this answer from the screen" onClick={() => live.hideEntry(code, token, e.id).then(refresh)}>
-            Hide
+          <button className="lv-btn is-small" aria-label="이 응답을 화면에서 숨기기" onClick={() => live.hideEntry(code, token, e.id).then(refresh)}>
+            숨기기
           </button>
         </>
       ),
