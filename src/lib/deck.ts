@@ -28,8 +28,11 @@ export type PollChart = 'bars' | 'columns' | 'donut'
  */
 type Base = { id: string; title: string; notes?: string; image?: string; timer?: number }
 export type ContentSlide = Base & { kind: 'content'; eyebrow?: string; body?: string }
-/** `multi` > 1 makes it multi-select, up to that many picks. `compare` is an earlier poll with the same options. */
-export type PollSlide = Base & { kind: 'poll'; options: string[]; multi?: number; chart?: PollChart; compare?: string }
+/**
+ * `multi` > 1 makes it multi-select, up to that many picks. `exact` (한국어판): exactly `multi` picks, for an election.
+ * `compare` is an earlier poll with the same options.
+ */
+export type PollSlide = Base & { kind: 'poll'; options: string[]; multi?: number; exact?: boolean; chart?: PollChart; compare?: string }
 export type WordcloudSlide = Base & { kind: 'wordcloud'; entries: number }
 export type OpenSlide = Base & { kind: 'open' }
 /** `agree` mode is the five-point Likert scale with fixed labels, shown as a diverging bar. */
@@ -63,7 +66,18 @@ export type Slide =
  * the slides itself, for surveys before or after a session (no quizzes). `hold`: answers that trip the word filter wait
  * for the host before they reach the screen.
  */
-export type DeckSettings = { paced?: boolean; hold?: boolean }
+export type DeckSettings = { paced?: boolean; hold?: boolean; ballot?: number }
+
+/**
+ * 한국어판: 공식 투표 모드. `settings.ballot` 개수만큼 8자리 투표 번호를 만들고, 번호 하나로 한 사람만 들어올 수 있습니다.
+ * 이름은 받지 않고 모두 BALLOT_NAME 으로 저장하며, 어떤 번호를 누가(어느 휴대폰이) 썼는지는 기록하지 않습니다.
+ */
+export const BALLOT_NAME = '투표자'
+export const BALLOT_RE = /^[0-9]{8}$/
+export function cleanBallot(v: unknown): string | null {
+  const t = typeof v === 'string' ? v.replace(/[^0-9]/g, '') : ''
+  return BALLOT_RE.test(t) ? t : null
+}
 export type Deck = { title: string; slides: Slide[]; settings?: DeckSettings }
 
 /** Answer payloads, one shape per answerable kind. */
@@ -82,7 +96,9 @@ export const LIMITS = {
   title: 160,
   body: 600,
   option: 80,
-  options: [2, 6] as const,
+  options: [2, 10] as const,
+  /** 한국어판: 공식 투표 모드에서 만들 수 있는 투표 번호 수 */
+  ballots: [1, 500] as const,
   listOptions: [2, 8] as const,
   quizOptions: [2, 4] as const,
   slides: 60,
@@ -216,7 +232,16 @@ function cleanSlideBody(raw: unknown): Slide | null {
       if (o.length < LIMITS.options[0] || !title) return null
       const multi = int(r.multi, 1, o.length, 1)
       const chart: PollChart | undefined = r.chart === 'columns' || (r.chart === 'donut' && multi === 1) ? r.chart : undefined
-      return { id, kind: 'poll', title, options: o, ...(multi > 1 ? { multi } : {}), ...(chart ? { chart } : {}), ...(ref(r.compare) ? { compare: ref(r.compare) } : {}) }
+      return {
+        id,
+        kind: 'poll',
+        title,
+        options: o,
+        ...(multi > 1 ? { multi } : {}),
+        ...(multi > 1 && r.exact === true ? { exact: true } : {}),
+        ...(chart ? { chart } : {}),
+        ...(ref(r.compare) ? { compare: ref(r.compare) } : {}),
+      }
     }
     case 'quiz': {
       const seconds = int(r.seconds, ...LIMITS.seconds, 20)
@@ -309,6 +334,9 @@ export function cleanDeck(raw: unknown): Deck | null {
   const settings: DeckSettings = {
     ...(set.paced === true ? { paced: true } : {}),
     ...(set.hold === true ? { hold: true } : {}),
+    ...(typeof set.ballot === 'number' && Number.isFinite(set.ballot) && set.ballot >= 1
+      ? { ballot: Math.min(LIMITS.ballots[1], Math.round(set.ballot)) }
+      : {}),
   }
   const deck: Deck = { title: str(r.title, LIMITS.title) || '제목 없는 모임', slides, ...(Object.keys(settings).length ? { settings } : {}) }
   // A comparison must point at a valid earlier slide, or it is dropped.
@@ -331,7 +359,8 @@ export function cleanAnswer(slide: Slide, raw: unknown): Answer | null {
     case 'poll':
       if (slide.multi && slide.multi > 1) {
         const picks = [...new Set(Array.isArray(r.choices) ? r.choices : [])].filter((c) => isIndex(c, slide.options.length)) as number[]
-        return picks.length && picks.length <= slide.multi ? { choices: picks.sort((a, b) => a - b) } : null
+        const enough = slide.exact ? picks.length === slide.multi : picks.length > 0
+        return enough && picks.length <= slide.multi ? { choices: picks.sort((a, b) => a - b) } : null
       }
       return isIndex(r.choice, slide.options.length) ? { choice: r.choice } : null
     case 'quiz':

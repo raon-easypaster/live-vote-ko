@@ -7,6 +7,7 @@
  *   /live/host?code=<CODE>&view=console the console: notes, next slide, held answers, controls. Open it in a second
  *                                       window or on your phone (its QR hands over the host key in the URL's #hash)
  *   /live/host?report=<CODE>            the report after a session
+ *   /live/host?ballots=<CODE>           한국어판: 공식 투표 모드의 투표 번호 인쇄
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { KIND_LABEL, TEMPLATES, cleanDeck, uid, type Deck } from '../lib/deck'
@@ -17,6 +18,7 @@ import { Editor } from './Editor'
 import { HOST_NAME, THEME, hostings, rememberHosting, useLibrary, type Hosting, type Saved } from '../lib/hostStore'
 import { Presenter } from './Presenter'
 import { Report } from './Report'
+import { Ballots } from './Ballots'
 
 function useRoute() {
   const read = () => new URLSearchParams(location.search)
@@ -31,7 +33,7 @@ function useRoute() {
     setQ(read())
     scrollTo(0, 0)
   }, [])
-  return { deck: q.get('deck'), code: q.get('code'), view: q.get('view'), report: q.get('report'), go }
+  return { deck: q.get('deck'), code: q.get('code'), view: q.get('view'), report: q.get('report'), ballots: q.get('ballots'), go }
 }
 
 function useTheme() {
@@ -77,6 +79,10 @@ export function Host() {
     </button>
   )
 
+  if (route.ballots) {
+    const h = hostings().find((x) => x.code === route.ballots)
+    return h ? <Ballots hosting={h} onBack={() => route.go(`?code=${h.code}`)} themeBtn={themeBtn} /> : <NoKey code={route.ballots} go={route.go} />
+  }
   if (route.report) {
     const h = hostings().find((x) => x.code === route.report)
     return h ? <Report hosting={h} onBack={() => route.go('')} themeBtn={themeBtn} /> : <NoKey code={route.report} go={route.go} />

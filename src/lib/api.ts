@@ -34,7 +34,10 @@ export const live = {
   exportAll: (code: string, token: string) => call<Record<string, unknown> & { csv: string }>('GET', `op=export&code=${code}`, undefined, host(token)),
   create: (deck: Deck, adminKey: string) =>
     call<{ code: string; hostToken: string; deck: Deck }>('POST', 'op=create', { deck }, adminKey ? { 'x-live-admin-key': adminKey } : {}),
-  join: (code: string, pid: string, name: string) => call<{ ok: true; name: string }>('POST', 'op=join', { code, pid, name }),
+  join: (code: string, pid: string, name: string, ballot?: string) =>
+    call<{ ok: true; name: string }>('POST', 'op=join', { code, pid, name, ...(ballot ? { ballot } : {}) }),
+  /** 한국어판: 공식 투표 모드의 투표 번호 목록 (진행자만) */
+  ballots: (code: string, token: string) => call<{ ballots: string[]; used: number }>('GET', `op=ballots&code=${code}&t=${Date.now()}`, undefined, host(token)),
   answer: (code: string, pid: string, slide: string, answer: Answer) => call<{ ok: true }>('POST', 'op=answer', { code, pid, slide, answer }),
   ask: (code: string, pid: string, text: string) => call<{ ok: true; id: string; held?: boolean }>('POST', 'op=ask', { code, pid, text }),
   vote: (code: string, pid: string, question: string, on: boolean) => call<{ ok: true }>('POST', 'op=vote', { code, pid, question, on }),

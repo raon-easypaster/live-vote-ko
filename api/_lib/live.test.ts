@@ -506,3 +506,89 @@ test('the word filter: whole words, letter swaps only inside real words', () => 
   expect(['병신아', '개새끼들', 'ㅅㅂ 진짜', '닥쳐'].map(isFlagged)).toEqual([true, true, true, true])
   expect(['시발점', '불이 꺼져요', '은혜로운 예배', '위기가 닥쳐온다'].map(isFlagged)).toEqual([false, false, false, false])
 })
+
+describe('한국어판: 공식 투표 모드', () => {
+  const election: Deck = {
+    title: '임원 선거',
+    settings: { ballot: 5 },
+    slides: [
+      { id: 'e', kind: 'poll', title: '장로 2명을 골라 주세요', options: ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차'], multi: 2, exact: true },
+    ],
+  }
+  async function start(r: ReturnType<typeof rig>) {
+    const c = await r.call('POST', 'op=create', { deck: election })
+    expect(c.status).toBe(201)
+    const code = c.body.code as string
+    const host = { [HOST_HEADER]: c.body.hostToken as string }
+    const list = (await r.call('GET', `op=ballots&code=${code}`, undefined, host)).body as { ballots: string[]; used: number }
+    return { code, host, list }
+  }
+
+  test('투표 번호 5개가 만들어지고, 진행자만 볼 수 있어요', async () => {
+    const r = rig()
+    const { code, list } = await start(r)
+    expect(list.ballots).toHaveLength(5)
+    expect(new Set(list.ballots).size).toBe(5)
+    expect(list.ballots.every((b) => /^[0-9]{8}$/.test(b))).toBe(true)
+    expect(list.used).toBe(0)
+    expect((await r.call('GET', `op=ballots&code=${code}`)).status).toBe(403)
+  })
+
+  test('번호 하나로 한 사람만, 이름은 받지 않아요', async () => {
+    const r = rig()
+    const { code, host, list } = await start(r)
+    const [b1, b2] = list.ballots
+    // 번호 없이, 틀린 번호로는 못 들어와요.
+    expect((await r.call('POST', 'op=join', { code, pid: 'voter0001', name: '홍길동' })).body.error).toBe('bad_ballot')
+    const wrong = list.ballots.includes('00000000') ? '99999999' : '00000000'
+    expect((await r.call('POST', 'op=join', { code, pid: 'voter0001', ballot: wrong })).body.error).toBe('ballot_wrong')
+    // 처음 쓰면 들어오고, 이름은 '투표자'로만 남아요.
+    const ok = await r.call('POST', 'op=join', { code, pid: 'voter0001', name: '홍길동', ballot: b1 })
+    expect(ok.status).toBe(200)
+    expect(ok.body.name).toBe('투표자')
+    // 같은 휴대폰이 다시 들어오면(새로고침) 번호 없이 돼요.
+    expect((await r.call('POST', 'op=join', { code, pid: 'voter0001' })).status).toBe(200)
+    // 다른 휴대폰이 같은 번호로는 못 들어와요.
+    expect((await r.call('POST', 'op=join', { code, pid: 'voter0002', ballot: b1 })).body.error).toBe('ballot_used')
+    expect((await r.call('POST', 'op=join', { code, pid: 'voter0002', ballot: b2 })).status).toBe(200)
+    const after = (await r.call('GET', `op=ballots&code=${code}`, undefined, host)).body
+    expect(after.used).toBe(2)
+    // 결과 보고서에도 이름이 없어요.
+    const ex = (await r.call('GET', `op=export&code=${code}`, undefined, host)).body as { participants: { names: string[] } }
+    expect(ex.participants.names).toEqual(['투표자', '투표자'])
+  })
+
+  test('정확히 2명: 1명이나 3명은 안 되고, 후보는 10명까지', async () => {
+    const r = rig()
+    const { code, host, list } = await start(r)
+    await r.call('POST', 'op=join', { code, pid: 'voter0001', ballot: list.ballots[0] })
+    const send = (choices: number[]) => r.call('POST', 'op=answer', { code, pid: 'voter0001', slide: 'e', answer: { choices } })
+    expect((await send([9])).body.error).toBe('bad_answer')
+    expect((await send([0, 1, 2])).body.error).toBe('bad_answer')
+    expect((await send([0, 9])).status).toBe(200)
+    await r.call('POST', 'op=control', { code, action: 'results', on: true }, host)
+    const st = (await r.call('GET', `op=state&code=${code}`)).body as PublicState
+    expect(st.results).toMatchObject({ kind: 'choice', total: 1 })
+    expect((st.results as { counts: number[] }).counts).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+  })
+
+  test('번호 맞히기 시도가 많으면 모임 전체를 잠시 막아요', async () => {
+    const r = rig()
+    const { code, list } = await start(r)
+    const fake = (i: number) => String(10_000_000 + i).padStart(8, '0')
+    let blocked = 0
+    for (let i = 0; i < 105; i++) {
+      if (list.ballots.includes(fake(i))) continue
+      // 휴대폰(pid)과 주소를 바꿔 가며 시도해도 모임 단위로 셉니다.
+      const res = await r.call('POST', 'op=join', { code, pid: `guess${String(i).padStart(4, '0')}`, ballot: fake(i) }, { 'x-forwarded-for': `10.9.${i}.1` })
+      if (res.status === 429) blocked++
+    }
+    expect(blocked).toBeGreaterThan(0)
+  })
+
+  test('보통 모임은 예전처럼 이름으로 들어와요', async () => {
+    const r = rig()
+    const { code } = await live(r)
+    expect((await r.call('POST', 'op=join', { code, pid: 'plain0001', name: '시험' })).body.name).toBe('시험')
+  })
+})

@@ -163,6 +163,7 @@ export function Editor({
                 <span className="lv-chips">
                   {deck.settings.paced && <span>각자 진행</span>}
                   {deck.settings.hold && <span>거르기</span>}
+                  {!!deck.settings.ballot && <span>공식 투표</span>}
                 </span>
               )}
             </span>
@@ -383,11 +384,25 @@ function SlideForm({ deck, slide, onChange }: { deck: Deck; slide: Slide; onChan
               <select className="lv-input" value={multi} onChange={(e) => onChange({ ...slide, multi: Number(e.target.value) })}>
                 {slide.options.slice(1).map((_, i) => (
                   <option key={i} value={i + 2}>
-                    {i + 2}개까지
+                    {slide.exact ? `정확히 ${i + 2}개` : `${i + 2}개까지`}
                   </option>
                 ))}
               </select>
             </label>
+          )}
+          {multi > 1 && (
+            <Segmented
+              label="고르는 방법"
+              value={slide.exact ? 'exact' : 'upto'}
+              options={[
+                ['upto', '그 수까지 (적게 골라도 돼요)'],
+                ['exact', '꼭 그 수만큼 (선거)'],
+              ]}
+              onChange={(v) => {
+                const { exact: _e, ...rest } = slide // eslint-disable-line @typescript-eslint/no-unused-vars
+                onChange(v === 'exact' ? { ...rest, exact: true } : rest)
+              }}
+            />
           )}
           <Segmented
             label="그래프"
@@ -809,7 +824,7 @@ function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on
 }
 
 function SettingsForm({ settings, shared, onChange }: { settings: DeckSettings; shared: boolean; onChange: (s: DeckSettings) => void }) {
-  const set = (k: keyof DeckSettings, v: boolean) => {
+  const set = (k: 'paced' | 'hold', v: boolean) => {
     const next = { ...settings }
     if (v) next[k] = true
     else delete next[k]
@@ -830,6 +845,34 @@ function SettingsForm({ settings, shared, onChange }: { settings: DeckSettings; 
         on={!!settings.hold}
         onChange={(v) => set('hold', v)}
       />
+      <Toggle
+        label="공식 투표 모드 (무기명)"
+        hint="임원 선거처럼 정해진 사람만 한 번씩 투표해요. 시작하면 1회용 8자리 투표 번호가 만들어지고, 진행 화면의 [투표 번호 인쇄]로 뽑아 한 장씩 나눠 드려요. 이름은 받지 않고, 어떤 번호를 누가 썼는지도 저장하지 않아요."
+        on={!!settings.ballot}
+        onChange={(v) => {
+          const next = { ...settings }
+          if (v) next.ballot = settings.ballot ?? 30
+          else delete next.ballot
+          onChange(next)
+        }}
+      />
+      {!!settings.ballot && (
+        <label className="lv-field">
+          <span>투표 번호 개수 · 투표권이 있는 분 수보다 몇 장 넉넉하게 (최대 {LIMITS.ballots[1]}장)</span>
+          <input
+            className="lv-input"
+            type="number"
+            inputMode="numeric"
+            min={LIMITS.ballots[0]}
+            max={LIMITS.ballots[1]}
+            value={settings.ballot}
+            onChange={(e) => {
+              const n = Math.round(Number(e.target.value))
+              if (n >= LIMITS.ballots[0]) onChange({ ...settings, ballot: Math.min(LIMITS.ballots[1], n) })
+            }}
+          />
+        </label>
+      )}
       <p className="lv-muted" style={{ margin: 0, fontSize: 13 }}>
         {shared
           ? '이 슬라이드 모음은 공유 보관함에 있어요. 관리자 키가 있는 사람은 모두 볼 수 있어요.'

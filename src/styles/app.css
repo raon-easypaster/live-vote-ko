@@ -3790,3 +3790,114 @@ html:lang(ko) .lv-eyebrow,
 html:lang(ko) .lv-phone-top {
   letter-spacing: 0.02em;
 }
+
+/* ---------------------------------------------------------------- 한국어판: 투표 번호 인쇄 (Ballots.tsx) */
+.lv-ballots {
+  padding: 0 24px 48px;
+}
+.lv-ballots-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--sds-line);
+  font-size: 15px;
+}
+.lv-ballots-bar > span:nth-child(2) {
+  flex: 1;
+}
+.lv-ballots-count {
+  color: var(--sds-ink-3);
+}
+.lv-ballots-help {
+  max-width: 760px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--sds-ink-2);
+}
+.lv-ballots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.lv-ballot {
+  border: 1px dashed var(--sds-line-strong);
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.lv-ballot-head {
+  font-size: 13px;
+  color: var(--sds-ink-3);
+}
+.lv-ballot-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+.lv-ballot-body {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.lv-ballot-body svg {
+  flex: none;
+}
+.lv-ballot-body dl {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.lv-ballot-body dt {
+  font-size: 13px;
+  color: var(--sds-ink-3);
+}
+.lv-ballot-body dd {
+  margin: 0 0 6px;
+  font-family: var(--sds-font-mono);
+  font-size: 26px;
+  letter-spacing: 0.08em;
+}
+.lv-ballot-how {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sds-ink-3);
+}
+@media print {
+  .lv-ballots {
+    --sds-paper: #fff;
+    --sds-card: #fff;
+    --sds-ink: #000;
+    --sds-ink-2: #111;
+    --sds-ink-3: #333;
+    --sds-line-strong: #888;
+    background: #fff;
+    color: #000;
+    padding: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .lv-ballots-bar,
+  .lv-ballots-help {
+    display: none;
+  }
+  .lv-ballots-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  .lv-ballot svg {
+    color: #000;
+  }
+}
+
+/* 한국어판: 후보가 7명 이상이면 발표 화면에서 막대를 두 줄(왼쪽·오른쪽)로 나눠, 아래 막대에 가리지 않게 합니다. */
+.lv-stage-main .lv-bars:has(> .lv-bar:nth-child(7)) {
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(32px, 4vw, 72px);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+}

@@ -41,6 +41,9 @@ const MESSAGES: Record<string, string> = {
   offline: '인터넷 연결이 끊긴 것 같아요.',
   join_first: '먼저 모임에 참여해 주세요.',
   name_flagged: '다른 이름을 적어 주세요. 이름이 큰 화면에 나올 수 있어요.',
+  bad_ballot: '받으신 종이의 투표 번호 8자리를 적어 주세요.',
+  ballot_wrong: '없는 투표 번호예요. 종이의 숫자 8자리를 다시 확인해 주세요.',
+  ballot_used: '이미 쓴 투표 번호예요. 번호 하나로 한 번만 들어올 수 있어요. 진행자에게 말씀해 주세요.',
 }
 const message = (e: unknown) => MESSAGES[(e as ApiError)?.error] ?? '문제가 생겼어요. 다시 해 주세요.'
 
@@ -61,19 +64,36 @@ export function Phone() {
 function JoinForm({ pid, onJoined }: { pid: string; onJoined: (j: Joined) => void }) {
   const [code, setCode] = useState(() => cleanCode(new URLSearchParams(location.search).get('c')) ?? '')
   const [name, setName] = useState(() => readJson<string>('live_kit_name', ''))
+  const [ballot, setBallot] = useState(() => (new URLSearchParams(location.search).get('b') ?? '').replace(/[^0-9]/g, '').slice(0, 8))
+  // 한국어판: 공식 투표 모드인지는 참여 코드가 다 들어오면 모임 정보를 보고 압니다. QR(b=)로 왔으면 처음부터 투표 모드입니다.
+  const [ballotMode, setBallotMode] = useState(() => new URLSearchParams(location.search).has('b'))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+
+  useEffect(() => {
+    const c = cleanCode(code)
+    if (!c) return
+    let stale = false
+    live
+      .state(c)
+      .then((st) => !stale && setBallotMode(!!st.settings?.ballot))
+      .catch(() => {})
+    return () => {
+      stale = true
+    }
+  }, [code])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const c = cleanCode(code)
     if (!c) return setErr(MESSAGES.bad_code)
-    if (!name.trim()) return setErr('이름을 적어 주세요. 진행자가 반갑게 맞을 수 있어요.')
+    if (ballotMode && ballot.length !== 8) return setErr(MESSAGES.bad_ballot)
+    if (!ballotMode && !name.trim()) return setErr('이름을 적어 주세요. 진행자가 반갑게 맞을 수 있어요.')
     setBusy(true)
     setErr('')
     try {
-      const r = await live.join(c, pid, name)
-      writeJson('live_kit_name', r.name)
+      const r = await live.join(c, pid, ballotMode ? '' : name, ballotMode ? ballot : undefined)
+      if (!ballotMode) writeJson('live_kit_name', r.name)
       history.replaceState(null, '', `/live?c=${c}`)
       onJoined({ code: c, name: r.name })
     } catch (x) {
@@ -117,10 +137,25 @@ function JoinForm({ pid, onJoined }: { pid: string; onJoined: (j: Joined) => voi
               aria-label="참여 코드"
             />
           </label>
-          <label className="lv-field">
-            <span>이름</span>
-            <input className="lv-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.name} autoComplete="given-name" placeholder="이름만 적어도 돼요" />
-          </label>
+          {ballotMode ? (
+            <label className="lv-field">
+              <span>투표 번호 (종이에 적힌 숫자 8자리)</span>
+              <input
+                className="lv-input is-code"
+                value={ballot}
+                onChange={(e) => setBallot(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="········"
+                aria-label="투표 번호"
+              />
+            </label>
+          ) : (
+            <label className="lv-field">
+              <span>이름</span>
+              <input className="lv-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.name} autoComplete="given-name" placeholder="이름만 적어도 돼요" />
+            </label>
+          )}
           {err && (
             <div className="lv-error" role="alert">
               {err}
@@ -130,7 +165,9 @@ function JoinForm({ pid, onJoined }: { pid: string; onJoined: (j: Joined) => voi
             {busy ? '참여하는 중…' : '참여하기'}
           </button>
           <p className="lv-muted" style={{ fontSize: 13, margin: 0 }}>
-            이름과 응답만 저장해요. 단어 구름과 자유 답변은 이름 없이 화면에 나와요.
+            {ballotMode
+              ? '무기명 투표예요. 이름은 받지 않고, 어떤 번호를 누가 썼는지도 저장하지 않아요. 번호 하나로 한 번만 들어올 수 있어요.'
+              : '이름과 응답만 저장해요. 단어 구름과 자유 답변은 이름 없이 화면에 나와요.'}
           </p>
         </form>
       </main>
@@ -275,6 +312,7 @@ function SlideView({ s, pid, offset, mine, onAnswered }: { s: PublicState; pid: 
               key={JSON.stringify(mine ?? null)}
               slide={slide}
               max={slide.multi}
+              exact={!!slide.exact}
               initial={mine && 'choices' in mine ? mine.choices : []}
               disabled={!s.accepting || busy}
               onSend={(choices) => send({ choices })}
@@ -873,6 +911,7 @@ function Reactions({ code, pid }: { code: string; pid: string }) {
 function MultiChoices({
   slide,
   max,
+  exact,
   initial,
   disabled,
   onSend,
@@ -880,6 +919,7 @@ function MultiChoices({
 }: {
   slide: Slide & { options: string[] }
   max: number
+  exact: boolean
   initial: number[]
   disabled: boolean
   onSend: (c: number[]) => void
@@ -889,8 +929,8 @@ function MultiChoices({
   const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : p.length < max ? [...p, i] : p))
   return (
     <div style={{ display: 'grid', gap: 10 }}>
-      <div className="lv-mono lv-muted" style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-        {max}개까지 고를 수 있어요 · {picked.length}개 고름
+      <div className="lv-muted" style={{ fontSize: 16, fontWeight: exact ? 600 : 400 }}>
+        {exact ? `꼭 ${max}개를 골라 주세요` : `${max}개까지 고를 수 있어요`} · {picked.length}개 고름
       </div>
       <div className="lv-choices" role="group" aria-label={slide.title}>
         {slide.options.map((o, i) => {
@@ -913,7 +953,7 @@ function MultiChoices({
           )
         })}
       </div>
-      <button className="lv-btn is-primary is-block" disabled={disabled || !picked.length} onClick={() => onSend(picked)}>
+      <button className="lv-btn is-primary is-block" disabled={disabled || !picked.length || (exact && picked.length !== max)} onClick={() => onSend(picked)}>
         {sent ? '다시 보내기' : '보내기'}
       </button>
     </div>

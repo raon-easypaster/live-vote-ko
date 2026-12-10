@@ -14,7 +14,9 @@ import {
   ANSWERABLE,
   REACTIONS,
   aggregate,
+  BALLOT_NAME,
   cleanAnswer,
+  cleanBallot,
   cleanCode,
   cleanDeck,
   cleanName,
@@ -87,6 +89,11 @@ export interface LiveStore {
   react(code: string, id: string, pid: string, emoji: string, at: number): Promise<void>
   reactions(code: string, since: number): Promise<ReactionRow[]>
   reactionTally(code: string): Promise<Record<string, number>>
+  // 한국어판: 공식 투표 모드의 1회용 투표 번호. 누가 썼는지는 저장하지 않습니다.
+  addBallots(code: string, ballots: string[]): Promise<void>
+  /** 'ok': 이번에 처음 썼어요. 'used': 이미 쓴 번호. 'none': 없는 번호. */
+  claimBallot(code: string, ballot: string): Promise<'ok' | 'used' | 'none'>
+  ballots(code: string): Promise<{ ballot: string; used: boolean }[]>
   // The shared deck library (everyone with the admin key).
   decks(): Promise<SavedDeck[]>
   saveDeck(d: SavedDeck): Promise<void>
@@ -104,6 +111,7 @@ export function memoryStore(): LiveStore {
   const rx = new Map<string, ReactionRow[]>()
   const tally = new Map<string, Record<string, number>>()
   const library = new Map<string, SavedDeck>()
+  const ballotBook = new Map<string, Map<string, boolean>>() // code → ballot → used
   const bucket = <T>(m: Map<string, T>, code: string, make: () => T) => {
     let b = m.get(code)
     if (!b) m.set(code, (b = make()))
@@ -189,6 +197,20 @@ export function memoryStore(): LiveStore {
     },
     async reactionTally(code) {
       return { ...(tally.get(code) ?? {}) }
+    },
+    async addBallots(code, list) {
+      const b = bucket(ballotBook, code, () => new Map())
+      for (const x of list) if (!b.has(x)) b.set(x, false)
+    },
+    async claimBallot(code, ballot) {
+      const b = ballotBook.get(code)
+      if (!b?.has(ballot)) return 'none'
+      if (b.get(ballot)) return 'used'
+      b.set(ballot, true)
+      return 'ok'
+    },
+    async ballots(code) {
+      return [...(ballotBook.get(code) ?? new Map<string, boolean>()).entries()].map(([ballot, used]) => ({ ballot, used }))
     },
     async decks() {
       return [...library.values()].map((d) => structuredClone(d)).sort((a, b) => b.updated_at - a.updated_at)
@@ -318,6 +340,27 @@ export function supabaseStore(url: string, key: string): LiveStore {
       for (const x of r) out[x.emoji] = (out[x.emoji] ?? 0) + 1
       return out
     },
+    async addBallots(code, list) {
+      for (let i = 0; i < list.length; i += 200)
+        await call('live_ballots?on_conflict=session_code,ballot', {
+          method: 'POST',
+          prefer: 'resolution=ignore-duplicates,return=minimal',
+          body: JSON.stringify(list.slice(i, i + 200).map((ballot) => ({ session_code: code, ballot }))),
+        })
+    },
+    async claimBallot(code, ballot) {
+      // 한 번의 UPDATE ... WHERE used = false 라서, 두 휴대폰이 같은 번호를 동시에 넣어도 한쪽만 성공합니다.
+      const res = await call(`live_ballots?${c(code)}&ballot=eq.${ballot}&used=is.false`, {
+        method: 'PATCH',
+        prefer: 'return=representation',
+        body: JSON.stringify({ used: true }),
+      })
+      if (((await res.json()) as unknown[]).length > 0) return 'ok'
+      return (await rows(`live_ballots?${c(code)}&ballot=eq.${ballot}&select=ballot`)).length > 0 ? 'used' : 'none'
+    },
+    async ballots(code) {
+      return rows<{ ballot: string; used: boolean }>(`live_ballots?${c(code)}&select=ballot,used&order=ballot.asc&limit=1000`)
+    },
     async decks() {
       const r = await rows<SavedDeck & { updated_at: number | string }>('live_decks?select=id,deck,updated_at,updated_by&order=updated_at.desc&limit=200')
       return r.map((d) => ({ ...d, updated_at: Number(d.updated_at) }))
@@ -354,6 +397,26 @@ export async function hashToken(token: string): Promise<string> {
   return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))
 }
 const randomToken = () => hex(crypto.getRandomValues(new Uint8Array(24)))
+/** 한국어판: 겹치지 않는 8자리 투표 번호 n개. 500장이어도 아무 번호나 넣어 맞힐 확률은 20만 번에 한 번입니다. */
+export function makeBallots(n: number): string[] {
+  const out = new Set<string>()
+  while (out.size < n) {
+    const [x] = crypto.getRandomValues(new Uint32Array(1))
+    out.add(String(x % 100_000_000).padStart(8, '0'))
+  }
+  return [...out]
+}
+// 한국어판: 모임별 틀린 투표 번호 횟수 (서버 인스턴스마다 따로 셉니다: 벽이 아니라 브레이크)
+const BALLOT_MISS_MAX = 100
+const BALLOT_MISS_MS = 10 * 60_000
+const MISSES = new Map<string, number[]>()
+const ballotMisses = (code: string) => {
+  const now = Date.now()
+  const recent = (MISSES.get(code) ?? []).filter((t) => now - t < BALLOT_MISS_MS)
+  MISSES.set(code, recent)
+  return recent.length
+}
+const missBallot = (code: string) => MISSES.set(code, [...(MISSES.get(code) ?? []), Date.now()])
 const randomId = () => hex(crypto.getRandomValues(new Uint8Array(8)))
 const PID = /^[a-z0-9]{8,32}$/
 const DECK_ID = /^[a-z0-9]{6,32}$/
@@ -558,6 +621,13 @@ export async function handleLive(req: Request, store: LiveStore, opts: LiveOptio
       return json(me, 200)
     }
 
+    // 한국어판: 진행자만 투표 번호 목록(인쇄용)을 받습니다. 사용 여부는 개수만 셉니다.
+    if (op === 'ballots') {
+      if (!(await isHost(req, s))) return json({ error: 'forbidden' }, 403)
+      const list = await store.ballots(code)
+      return json({ ballots: list.map((b) => b.ballot).sort(), used: list.filter((b) => b.used).length }, 200)
+    }
+
     if (op === 'export') {
       if (!(await isHost(req, s))) return json({ error: 'forbidden' }, 403)
       const [rows, names, people, tally] = await Promise.all([store.responses(code), store.names(code), store.people(code), store.reactionTally(code)])
@@ -607,7 +677,10 @@ export async function handleLive(req: Request, store: LiveStore, opts: LiveOptio
       const code = makeCode()
       const row: SessionRow = { code, title: deck.title, deck, idx: 0, phase: 'live', accepting: !!deck.settings?.paced, show_results: true, timers: {}, hidden: [], host_hash: await hashToken(hostToken), created_at: t }
       Object.assign(row, landOn(row, 0, t))
-      if (await store.create(row)) return json({ code, hostToken, deck }, 201)
+      if (await store.create(row)) {
+        if (deck.settings?.ballot) await store.addBallots(code, makeBallots(deck.settings.ballot))
+        return json({ code, hostToken, deck }, 201)
+      }
     }
     return json({ error: 'no_code' }, 503)
   }
@@ -668,6 +741,22 @@ export async function handleLive(req: Request, store: LiveStore, opts: LiveOptio
   if (op === 'join') {
     // A whole room can share one venue address, so the per-address ceiling is high; the per-phone one is tight.
     if (rateLimited(`live-join:${ip}`, 2000) || rateLimited(`live-join-p:${code}:${pid}`, 12)) return json({ error: 'rate_limited' }, 429)
+    // 한국어판: 공식 투표 모드는 이름 대신 1회용 투표 번호로 들어옵니다. 이미 들어온 휴대폰(새로고침)은 번호가 필요 없습니다.
+    if (s.deck.settings?.ballot) {
+      if (await store.isParticipant(code, pid)) return json({ ok: true, name: BALLOT_NAME }, 200)
+      const ballot = cleanBallot(body.ballot)
+      if (!ballot) return json({ error: 'bad_ballot' }, 400)
+      if (rateLimited(`live-ballot:${ip}`, 300) || rateLimited(`live-ballot-p:${code}:${pid}`, 8)) return json({ error: 'rate_limited' }, 429)
+      // 모임 하나에 틀린 번호가 10분에 100번 넘게 들어오면(번호 맞히기 시도) 잠시 막습니다. 맞는 번호는 세지 않습니다.
+      if (ballotMisses(code) > BALLOT_MISS_MAX) return json({ error: 'rate_limited' }, 429)
+      const claimed = await store.claimBallot(code, ballot)
+      if (claimed !== 'ok') {
+        missBallot(code)
+        return json({ error: claimed === 'used' ? 'ballot_used' : 'ballot_wrong' }, 409)
+      }
+      await store.join(code, pid, BALLOT_NAME, t)
+      return json({ ok: true, name: BALLOT_NAME }, 200)
+    }
     const name = cleanName(body.name)
     if (!name) return json({ error: 'bad_name' }, 400)
     // Names go on the shared screen (the lobby, the podium), so the word filter applies to them in every room.

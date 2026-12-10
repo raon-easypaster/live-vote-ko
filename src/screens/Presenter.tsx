@@ -212,6 +212,11 @@ export function Presenter({ hosting, onExit, onReport, themeBtn }: { hosting: Ho
             <a className="lv-btn is-small is-quiet" href={`/live?c=${code}`} target="_blank" rel="noreferrer">
               휴대폰 화면
             </a>
+            {!!s.settings?.ballot && (
+              <a className="lv-btn is-small" href={`/live/host?ballots=${code}`} target="_blank" rel="noreferrer" title="공식 투표 모드: 1회용 투표 번호를 인쇄해요">
+                투표 번호 인쇄
+              </a>
+            )}
             <button className="lv-btn is-small is-quiet" onClick={exportAll}>
               내보내기
             </button>

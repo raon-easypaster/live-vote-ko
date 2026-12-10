@@ -96,6 +96,8 @@ open -e "$F"    # 맥. 윈도우는 notepad
 3. 에이전트가 `supabase/migrations/0001_live.sql` 파일을 열어 줍니다(`open -e supabase/migrations/0001_live.sql`).
    내용을 **모두** 복사해 SQL Editor에 붙여 넣고 **Run**을 누릅니다. `Success. No rows returned`가 나오면 됩니다.
    두 번 실행해도 괜찮습니다.
+   이어서 `supabase/migrations/0002_ballots.sql`(공식 투표 모드용 표)도 같은 방법으로 실행합니다.
+   `pbcopy < supabase/migrations/0002_ballots.sql`로 클립보드에 넣어 주면 사용자가 붙여 넣기만 하면 됩니다.
 4. **Project Settings → Data API**(또는 **API**)에서 **Project URL**을 복사해 비밀 값 파일의 `SUPABASE_URL=` 뒤에 붙여 넣습니다.
 5. **Project Settings → API Keys**에서 비밀 키를 복사해 `SUPABASE_SERVICE_ROLE_KEY=` 뒤에 붙여 넣습니다.
    - 새 화면의 **Secret key**(`sb_secret_…`)도 되고, **Legacy API Keys** 탭의 `service_role` 키(`eyJ…`)도 됩니다.
@@ -112,6 +114,7 @@ curl -s -o /dev/null -w '%{http_code}\n' "$SUPABASE_URL/rest/v1/live_sessions?se
 - `200`이면 됩니다.
 - `401`이면 키가 틀렸습니다(anon·publishable 키를 넣었는지 확인).
 - `404`면 3번의 SQL을 아직 실행하지 않은 것입니다.
+- 공식 투표 모드 표도 확인합니다: 같은 명령에서 `live_sessions`를 `live_ballots`로 바꿔 `200`이 나와야 합니다.
 
 ### 5. Vercel 로그인
 
@@ -193,6 +196,8 @@ curl -s "$U/api/live?op=state&code=ZZZZ"
 - 이름·로고를 바꾸려면 `npx vercel env rm VITE_BRAND_NAME production` 뒤 다시 `env add`, 그리고 `npx vercel deploy --prod --yes`.
   `VITE_` 값은 빌드할 때 들어가서 다시 배포해야 바뀝니다.
 - 견본은 `src/lib/deck.ts`의 `TEMPLATES`, 욕설 거르기 목록은 같은 파일의 `FLAGGED`에 있습니다.
+- 공식 투표 모드(한국어판에서 추가): 서버는 `api/_lib/live.ts`의 `claimBallot`·`op=ballots`, 인쇄 화면은 `src/screens/Ballots.tsx`, 표는 `0002_ballots.sql`.
+  무기명을 지키려고 투표 번호 표에는 누가·언제 썼는지를 저장하지 않습니다. 이 원칙을 깨는 변경(예: 번호에 participant_id 나 시간 기록)은 하지 않습니다.
 - 원본이나 이 저장소가 업데이트되면 받아 와서 다시 배포합니다. `supabase/migrations/`에 새 파일이 생겼으면 그것을 SQL Editor에서 먼저 실행합니다.
 - 로컬 시험은 계정 없이 됩니다: `npm run dev` 후 Network 주소 + `/live/host`. 이때는 메모리에만 저장되고 누구나 시작할 수 있습니다.
 - 점검: `npm test`, `npm run smoke`(처음엔 `npx playwright install chromium`), `npm run build`.
